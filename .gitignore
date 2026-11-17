@@ -1,0 +1,40 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Editors
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local assistant data
+.workbuddy/
+
+# Runtime output and local data
+*.log
+日志/
+data/chroma/
+*.db
+*.sqlite
+*.sqlite3
+
+# 本地生成的 Chroma 向量数据库
+data/chroma_db/
+
+# 之前临时使用的独立上传目录
+upload/

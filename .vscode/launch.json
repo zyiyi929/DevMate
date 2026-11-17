@@ -1,0 +1,35 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "1. 离线自检（不联网）",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/project/chat_qwen.py",
+      "args": ["--check"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true
+    },
+    {
+      "name": "2. 单次调用（验证连通）",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/project/chat_qwen.py",
+      "args": [],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true
+    },
+    {
+      "name": "3. 交互式聊天（可输入问题）",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/project/chat_qwen.py",
+      "args": ["--chat"],
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true
+    }
+  ]
+}
