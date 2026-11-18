@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 
 # 导入已经完成的向量数据库加载函数
-from retrieval import load_vector_store
+from rag.retrieval import load_vector_store
 
 
 def create_chat_model():

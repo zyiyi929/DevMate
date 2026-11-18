@@ -1,5 +1,5 @@
 
-from embedding import create_embeddings
+from rag.embedding import create_embeddings
 from langchain_chroma import Chroma
 
 

@@ -10,7 +10,6 @@
 核心开发框架： LangChain  
 大语言模型： 阿里云百炼 Qwen
 
----
 
  一、阶段开发目标
 
@@ -19,7 +18,6 @@
 在项目正式开发之前，需要准备 Python 开发环境、安装必要的第三方依赖，并建立独立的项目虚拟环境。在此基础上，通过 LangChain 调用阿里云百炼提供的 Qwen 模型，使 Python 程序能够向模型发送问题并接收生成的回答。
 
 本阶段的主要目标包括：
-
 1. 安装 Python 和 uv，准备项目开发环境。
 2. 使用 uv 初始化 Python 项目。
 3. 创建项目专属的虚拟环境。
@@ -37,133 +35,89 @@
 uv 是一个用于 Python 项目和依赖管理的工具，可以帮助开发者初始化项目、创建虚拟环境、安装依赖以及运行程序。
 
 安装完成后，通过终端检查版本：
-
-```powershell
 python --version
 uv --version
-```
 
-确认 Python 和 uv 均能够正常使用。
 
  2.2 初始化 Python 项目
-
-在 D 盘创建项目目录：
-
-```text
 D:\project
-```
 
 进入项目目录后，执行：
-
-```powershell
 uv init --python 3.12 --vcs none
-```
 
 该命令用于初始化 Python 项目，并指定 Python 3.12 作为开发环境版本。
-
 初始化完成后，uv 自动生成项目基础配置文件，为后续开发提供基础结构。
 
+
  2.3 创建虚拟环境
-
 执行：
-
-```powershell
 uv sync
-```
 
 该命令根据项目配置创建并同步 Python 虚拟环境。
 
 本项目创建的虚拟环境位于：
-
-```text
 D:\project\.venv
-```
 
 虚拟环境可以使不同 Python 项目使用独立的依赖版本，减少不同项目之间的依赖冲突。
 
-同时，学习并使用以下命令激活虚拟环境：
-
-```powershell
+同时，使用以下命令激活虚拟环境：
 .\.venv\Scripts\Activate.ps1
-```
 
 激活成功后，PowerShell 终端前会出现：
-
-```text
 (project) PS D:\project>
-```
-
 这表示当前终端已经进入 DevMate 项目的虚拟环境。
 
+
  2.4 安装项目依赖
-
 使用 uv 安装当前阶段需要的第三方库：
-
-```powershell
 uv add langchain langchain-openai python-dotenv
-```
 
-安装完成后，相关依赖被记录在 `pyproject.toml` 文件中。
+安装完成后，相关依赖被记录在 pyproject.toml 文件中。
 
 本阶段主要安装了以下依赖：
-
-| 依赖名称 | 主要作用 |
-|---|---|
-| langchain | 提供大语言模型应用开发框架 |
-| langchain-openai | 提供兼容 OpenAI API 规范的模型调用接口 |
-| python-dotenv | 从 `.env` 文件中读取环境变量 |
-
+ langchain | 提供大语言模型应用开发框架 
+ langchain-openai | 提供兼容 OpenAI API 规范的模型调用接口 
+ python-dotenv | 从 .env 文件中读取环境变量 
 其中，langchain-openai 可以通过兼容接口连接阿里云百炼 Qwen 模型。
+
 
  三、模型连接配置
 
  3.1 创建环境变量文件
 
-在项目根目录中创建 `.env` 文件，用于保存模型调用所需的配置信息。
-
+在项目根目录中创建 .env 文件，用于保存模型调用所需的配置信息。
 配置内容包括：
-
-```env
 DASHSCOPE_API_KEY=个人API密钥
 DASHSCOPE_BASE_URL=模型API访问地址
 DASHSCOPE_MODEL=模型名称
-```
 
 通过环境变量管理 API Key，可以避免将密钥直接写入 Python 源代码，提高项目配置的安全性和可维护性。
 
  3.2 创建 Git 忽略文件
 
-创建 `.gitignore` 文件，将虚拟环境、环境变量文件、缓存文件等加入忽略列表。
+创建 .gitignore 文件，将虚拟环境、环境变量文件、缓存文件等加入忽略列表。
 
-其中，`.env` 和 `.venv/` 不应上传至 GitHub，以避免泄露 API Key 或提交大量不必要的环境文件。
+其中，.env 和 .venv/ 不应上传至 GitHub，以避免泄露 API Key 或提交大量不必要的环境文件。
+
 
  四、Qwen 模型调用程序实现
 
  4.1 创建程序入口
-
 在项目根目录下创建：
-
-```text
 main.py
-```
 
 该文件作为当前项目的程序入口，负责完成模型配置读取、模型初始化、用户输入处理和回答输出。
 
+
  4.2 实现模型调用
+在 main.py 中引入相关依赖：
 
-在 `main.py` 中引入相关依赖：
-
-```python
 import os
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
-```
+首先使用 load_dotenv() 加载环境变量，再通过 os.getenv() 获取 API Key、模型地址和模型名称。
+随后使用 ChatOpenAI() 创建模型实例：
 
-首先使用 `load_dotenv()` 加载环境变量，再通过 `os.getenv()` 获取 API Key、模型地址和模型名称。
-
-随后使用 `ChatOpenAI()` 创建模型实例：
-
-```python
 llm = ChatOpenAI(
     model=model_name,
     api_key=api_key,
@@ -172,85 +126,58 @@ llm = ChatOpenAI(
     timeout=30,
     max_retries=2
 )
-```
+
 
 其中：
+- model：指定调用的模型。
+- api_key：提供身份验证所需的 API Key。
+- base_url：指定模型服务的 API 地址。API 接口地址，告诉程序请求发到哪个网络地址，阿里云百炼要填自己的地址，不能用 OpenAI 默认地址
+- temperature：控制模型生成内容的随机程度。temperature 越高，AI 越敢想
+- timeout：设置请求超时时间。
+- max_retries：设置请求失败后的重试次数。
 
-- `model`：指定调用的模型。
-- `api_key`：提供身份验证所需的 API Key。
-- `base_url`：指定模型服务的 API 地址。
-- `temperature`：控制模型生成内容的随机程度。
-- `timeout`：设置请求超时时间。
-- `max_retries`：设置请求失败后的重试次数。
-
-模型初始化完成后，程序通过 `input()` 接收用户问题，并使用：
-
-```python
+模型初始化完成后，程序通过 input() 接收用户问题，并使用：
 response = llm.invoke(question)
-```
+
 
 将问题发送给 Qwen 模型。
-
 最后通过：
-
-```python
 print(response.content)
-```
-
 输出模型生成的文本内容。
 
-同时，程序使用 `try-except` 处理模型调用过程中可能出现的异常，并对空输入和配置缺失进行检查。
+同时，程序使用 try-except 处理模型调用过程中可能出现的异常，并对空输入和配置缺失进行检查。
+
 
  五、程序运行与测试
 
  5.1 运行方式
-
 在项目目录中激活虚拟环境：
-
-```powershell
 .\.venv\Scripts\Activate.ps1
-```
 
 随后执行：
-
-```powershell
 python main.py
-```
 
 本阶段曾尝试使用：
-
-```powershell
 uv run python main.py
-```
-
-但 VS Code 当前 PowerShell 终端无法识别 `uv` 命令，因此改为激活虚拟环境后直接使用 `python main.py`，程序能够正常运行。
-
+但 VS Code 当前 PowerShell 终端无法识别 uv 命令，因此改为激活虚拟环境后直接使用 python main.py，程序能够正常运行。
 这说明当前项目的虚拟环境及 Python 依赖可以正常使用，但 uv 在当前终端中的命令识别问题仍可在后续单独排查。
 
  5.2 测试内容
-
 运行程序后，终端首先显示模型连接提示，随后等待用户输入问题。
-
 测试问题示例：
-
-```text
 你好，请介绍一下你自己，并解释什么是人工智能 Agent。
-```
-
 程序将问题发送给 Qwen 模型，并在终端输出模型实际生成的回答。
 
  5.3 测试结果
-
 经过实际运行验证：
-
 1. Python 程序能够正常启动。
-2. 能够读取 `.env` 中的模型配置信息。
+2. 能够读取 .env 中的模型配置信息。
 3. 能够成功初始化 Qwen 模型实例。
 4. 能够接收用户输入的问题。
 5. 能够通过 LangChain 向百炼 API 发送请求。
 6. 能够获取模型返回内容并显示在终端。
-
 测试结论：Qwen 大语言模型已经成功接入，基础模型调用功能运行正常。
+
 
  六、本阶段遇到的问题及解决方法
 
@@ -262,65 +189,44 @@ uv run python main.py
 
  6.2 uv 命令无法识别
 
-在 VS Code PowerShell 终端中执行 `uv run python main.py` 时，出现无法识别 uv 命令的错误。
-
+在 VS Code PowerShell 终端中执行 uv run python main.py 时，出现无法识别 uv 命令的错误。
 排查过程中发现，虽然 Python 虚拟环境已经激活，但当前终端并没有成功识别 uv 可执行文件。
 
 因此，改为直接执行：
-
-```powershell
 python main.py
-```
-
 程序成功运行。
-
-这一问题并不意味着虚拟环境损坏，后续仍可检查 uv 的安装位置和 PATH 配置。
 
  6.3 Python 虚拟环境概念理解
 
 开发过程中进一步了解了 Python 虚拟环境、uv 和 Python 解释器之间的关系。
-
-明确了 uv 负责项目环境和依赖管理，`.venv` 是项目独立的 Python 环境，而终端中的 `(project)` 则表示当前虚拟环境已经激活。
-
+明确了 uv 负责项目环境和依赖管理，.venv 是项目独立的 Python 环境，而终端中的 (project) 则表示当前虚拟环境已经激活。
 通过实际查看 Python 解释器路径，可以验证程序是否使用了项目自己的 Python 环境。
 
  七、本阶段成果总结
-
 通过本阶段的开发，完成了 DevMate 项目的基础环境搭建和第一次真实大模型调用。
-
 本阶段主要成果如下：
-
-| 成果 | 完成情况 |
-|---|---|
-| Python 3.12 开发环境 | 已完成 |
-| uv 项目管理工具安装 | 已完成 |
-| Python 项目初始化 | 已完成 |
-| 项目虚拟环境创建 | 已完成 |
-| LangChain 相关依赖安装 | 已完成 |
-| `.env` 环境变量配置 | 已完成 |
-| `.gitignore` 文件配置 | 已完成 |
-| `main.py` 程序入口创建 | 已完成 |
-| Qwen 模型 API 接入 | 已完成 |
-| 基础模型问答测试 | 已完成 |
+Python 3.12 开发环境 
+uv 项目管理工具安装 
+Python 项目初始化 
+项目虚拟环境创建 
+LangChain 相关依赖安装 
+.env 环境变量配置 
+.gitignore 文件配置 
+main.py 程序入口创建 
+Qwen 模型 API 接入 
+基础模型问答测试 
 
  八、下一阶段开发计划
-
 第一阶段已经实现基础模型调用，下一阶段将在此基础上继续扩展对话能力。
-
 第二阶段初期计划实现：
-
 1. 将目前的一次性问答改造成连续对话。
 2. 引入消息历史记录。
 3. 让模型能够结合前面几轮对话理解上下文。
 4. 使用 LangChain 的消息结构管理用户消息和 AI 回复。
 5. 测试多轮对话的上下文保持效果。
-
 后续再进入 RAG 知识库开发，实现技术文档读取、文本切分、向量化和检索问答。
 
  九、阶段总结
-
 通过第一阶段的实际操作，我初步掌握了 Python 项目初始化、虚拟环境管理、第三方依赖安装以及环境变量配置等基础开发流程。同时，通过 LangChain 成功调用阿里云百炼 Qwen 模型，完成了从用户输入到模型生成回答的完整调用过程。
-
 这次开发让我对大语言模型应用的基本工作方式有了更加直观的认识，也为后续实现 RAG 知识检索、Agent 工具调用和多步骤任务处理打下了基础。
-
 第一阶段核心目标已完成，项目正式进入功能开发阶段。

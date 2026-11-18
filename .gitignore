@@ -36,5 +36,5 @@ data/chroma/
 # 本地生成的 Chroma 向量数据库
 data/chroma_db/
 
-# 之前临时使用的独立上传目录
+# 之前临时使用的独立上传main.py目录
 upload/
