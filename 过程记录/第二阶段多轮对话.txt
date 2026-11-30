@@ -15,7 +15,6 @@
 
 原来的程序通过 input() 接收用户问题，再调用：
 
-python
 response = llm.invoke(question)
 
 
@@ -27,7 +26,6 @@ response = llm.invoke(question)
 
 为了保存和管理对话内容，本阶段引入了 LangChain 提供的三种消息类型：
 
-python
 from langchain_core.messages import (
     SystemMessage,
     HumanMessage,
@@ -37,9 +35,9 @@ from langchain_core.messages import (
 
 它们分别承担不同的作用：
 
-- SystemMessage：设置 AI 助手的角色和基本行为，例如要求 DevMate 使用中文回答，并定位为专业的开发助手。
-- HumanMessage：保存用户提出的问题。
-- AIMessage：保存模型生成的回答。
+SystemMessage：设置 AI 助手的角色和基本行为，例如要求 DevMate 使用中文回答，并定位为专业的开发助手。
+HumanMessage：保存用户提出的问题。
+AIMessage：保存模型生成的回答。
 
 通过这三种消息类型，可以按照对话发生的顺序组织完整的聊天记录。
 
@@ -47,7 +45,6 @@ from langchain_core.messages import (
 
 使用列表 messages 保存当前会话中的消息：
 
-python
 messages = [
     SystemMessage(
         content="你是 DevMate，一个专业、友好的 AI 开发助手。"
@@ -62,7 +59,6 @@ messages = [
 
 在原有程序中加入：
 
-python
 while True:
     question = input("\n你：").strip()
 
@@ -71,7 +67,6 @@ while True:
 
 同时，增加了退出判断：
 
-python
 if question.lower() in ["exit", "quit"]:
     print("\nDevMate：本次对话结束，再见！")
     break
@@ -87,25 +82,21 @@ if question.lower() in ["exit", "quit"]:
 
 原来程序只发送当前问题：
 
-python
 response = llm.invoke(question)
 
 
 修改后先保存用户问题：
 
-python
 messages.append(HumanMessage(content=question))
 
 
 然后将完整消息列表发送给模型：
 
-python
 response = llm.invoke(messages)
 
 
 模型回答后，再将回答保存到历史列表：
 
-python
 messages.append(AIMessage(content=answer))
 
 
@@ -121,7 +112,6 @@ messages.append(AIMessage(content=answer))
 
 完成代码修改后，重新运行：
 
-powershell
 python main.py
 
 

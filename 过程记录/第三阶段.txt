@@ -63,10 +63,8 @@
 
 执行命令：
 
-```powershell
 uv pip show langchain
 uv pip show langgraph
-```
 
 检查结果：
 
@@ -103,7 +101,6 @@ uv pip show langgraph
 
 主要代码：
 
-```python
 @tool
 def get_python_environment() -> str:
     """获取当前项目使用的 Python 版本和运行目录。"""
@@ -115,7 +112,6 @@ def get_python_environment() -> str:
         f"当前 Python 版本：{python_version}\n"
         f"当前项目目录：{project_directory}"
     )
-```
 
 其中：
 
@@ -132,7 +128,6 @@ def get_python_environment() -> str:
 
 主要代码：
 
-```python
 agent = create_agent(
     model=llm,
     tools=[get_python_environment],
@@ -143,7 +138,7 @@ agent = create_agent(
         "应调用 get_python_environment 工具获取真实信息。"
     )
 )
-```
+
 
 其中包含三个重要参数：
 
@@ -161,13 +156,11 @@ agent = create_agent(
 
 核心代码：
 
-```python
 result = agent.invoke({
     "messages": conversation_history + [
         HumanMessage(content=question)
     ]
 })
-```
 
 这段代码将之前的对话历史与当前用户问题一起传递给 Agent。
 
@@ -175,9 +168,7 @@ Agent 根据用户问题判断是否需要使用工具。如果需要，就执�
 
 程序还使用 `conversation_history` 保存完整消息列表：
 
-```python
 conversation_history = result["messages"]
-```
 
 这样能够保留 Agent 运行过程中产生的消息，包括用户消息、模型消息以及工具调用相关消息，为后续多轮对话提供上下文。
 
@@ -187,9 +178,7 @@ conversation_history = result["messages"]
 
 完成代码编写后，在项目根目录 `D:\project` 下运行：
 
-```powershell
 python main.py
-```
 
 程序成功启动，显示 DevMate Agent 智能助手的启动信息，并进入交互状态。
 
@@ -199,9 +188,8 @@ python main.py
 
 输入：
 
-```text
 你好，请介绍一下你自己。
-```
+
 
 测试目的：
 
@@ -215,9 +203,7 @@ Agent 能够正常进行普通对话，说明模型初始化和 Agent 基本调�
 
 输入：
 
-```text
 请告诉我当前项目使用的 Python 版本和运行目录。
-```
 
 测试目的：
 
@@ -231,9 +217,7 @@ Agent 能够完成该问题的处理，并返回当前 Python 版本和项目运
 
 输入：
 
-```text
 那你能解释一下这个 Python 版本意味着什么吗？
-```
 
 测试目的：
 
