@@ -5,7 +5,7 @@
 
 > **当前进度（截至 2026-12-12）**：Agent 主流程、评测体系、HTTP 接口层、自动化测试均已完成。
 > 已落地：多轮对话 · Python 环境查询 · 本地知识库检索 · 项目结构查看 · 代码关键字搜索 · 文件内容读取 ·
-> AST 符号查找与调用点查询 · FastAPI 接口（SSE 流式 + SQLite 会话）· 知识库运行时上传（增量入库）· 111 个离线测试 ·
+> AST 符号查找与调用点查询 · FastAPI 接口（SSE 流式 + SQLite 会话）· 知识库运行时上传（增量入库）· 127 个离线测试 ·
 > **80 题评测集（48 检索 + 32 工具，含 36 道难样本）+ 片段级指标 + 三次采样稳定性 + 消融实验**。
 > 完整需求与六阶段规划见 `项目说明.txt`，阶段记录见 `过程记录/`，评测方法见 `docs/评测说明.md`。
 
@@ -46,7 +46,9 @@ python build_knowledge_base.py   # 读文档 → 切分 → 向量化 → 写入
 然后：
 
 ```powershell
-python main.py                   # 交互式对话，输入 exit 或 quit 退出
+python main.py                   # 终端对话：历史存 SQLite，退出再进来能续上
+python main.py --list            # 列出所有会话（终端与网页开在一起看）
+python main.py --new             # 开新会话，不续用上次的
 python test_workflow.py          # 单次工作流冒烟测试
 python visualize_workflow.py     # 导出工作流结构到 devmate_workflow.mmd
 ```
@@ -69,7 +71,7 @@ python scripts/ablate_retrieval.py        # chunk 大小 / k / 重排 的消融�
 
 ```text
 DevMate/
-├── main.py                       # 主入口：终端循环 + 会话 ID + 异常兜底
+├── main.py                       # 终端入口：续用会话 + 流式打印 + 命令（/new /sessions）
 ├── build_knowledge_base.py       # 知识库构建/重建入口（首次运行必须执行）
 ├── test_workflow.py              # 工作流冒烟测试
 ├── visualize_workflow.py         # 导出 LangGraph 结构图（Mermaid）
@@ -82,7 +84,7 @@ DevMate/
 ├── api/                          # HTTP 接口层（FastAPI）
 │   ├── app.py                    # 路由：/health /chat /chat/stream /sessions /documents
 │   ├── service.py                # 工作流 + 会话存储的粘合层
-│   └── store.py                  # SQLite 会话与消息表（替代 MemorySaver）
+│   └── store.py                  # SQLite 会话与消息表（全项目唯一的记忆来源）
 │
 ├── tests/                        # pytest（全部离线，零 API 费用）
 │   ├── test_tools.py             # 工具行为与安全边界
@@ -92,11 +94,14 @@ DevMate/
 │   ├── test_workflow_graph.py    # 图编排（注入假模型）
 │   ├── test_metrics.py           # 评测指标算法
 │   ├── test_store.py             # SQLite 会话存储
+│   ├── test_service.py           # 编排层：落库、重启续聊、会话隔离
+│   ├── test_cli.py               # 终端会话选择与列表格式
 │   └── test_api.py               # 接口、SSE 事件格式、文档上传
 │
 ├── src/project/
 │   ├── tools.py                  # 全部工具的唯一来源（7 个工具 + 系统提示词）
 │   ├── code_index.py             # AST 符号索引（定义 + 调用点）
+│   ├── cli.py                    # 终端会话选择（续用哪次、列表怎么显示）
 │   ├── workflow.py               # LangGraph 编排（build_graph 可注入模型）
 │   ├── agent.py                  # 兼容层：已合并到 workflow.py，仅保留旧入口
 │   └── chat_qwen.py              # 第一阶段：--check 离线自检 / --chat 多轮对话
@@ -216,8 +221,9 @@ uvicorn api.app:app --reload --port 8000
 
 四个设计决定：
 
-1. **用 SQLite 替代 `MemorySaver`**：历史存 `data/sessions.db`，进程重启后仍能续聊；图用
-   `build_graph(checkpointer=False)`，历史由 `MessageStore` 提供，避免"内存记忆 + 数据库"两份状态打架。
+1. **两个入口共用一份记忆**：终端的 `main.py` 和 HTTP 的 `api/` 都走 `ChatService` + `MessageStore`，
+   历史存在同一个 `data/sessions.db`，都是 `build_graph(checkpointer=False)`。图不持有记忆，
+   历史由 SQLite 拼进每轮 `messages`——只有一份真相，不会出现"内存里一版、库里一版"。
 2. **SSE 不只推最终答案，还推 `step` 事件**：Agent 调工具那几秒是黑盒，实测首个 token 要 2.8 秒，
    期间前端只能干等。把工具执行也推出去，用户至少知道"正在看目录结构"。
 3. **`/health` 绝不调模型**：探活接口如果每次都烧 token，上线就是事故。
@@ -271,7 +277,8 @@ graph TD;
 
 - `llm_node`：拼接系统提示词 + 会话历史，调用 Qwen
 - `tools`：`ToolNode` 自动执行模型请求的工具调用
-- `MemorySaver`：按 `thread_id` 保存会话状态，**仅进程内有效**，重启即清空
+- 会话记忆不在图里：`build_graph(checkpointer=False)`，历史由 `api/store.py` 提供，
+  同一份 SQLite 同时服务终端与 HTTP（`MemorySaver` 只在测试里用于验证跨轮编排）
 
 工作流本身由 `build_graph(model=..., checkpointer=...)` 构建，模型可注入——测试时换成脚本化假模型，
 就能离线验证“要不要调工具 / 调完回不回模型 / 记忆有没有串会话”，**不产生任何 API 调用**。
@@ -279,7 +286,7 @@ graph TD;
 ## 六之二、自动化测试
 
 ```powershell
-pytest                    # 111 个离线用例，约 18 秒，零 API 费用
+pytest                    # 127 个离线用例，约 22 秒，零 API 费用
 pytest -m network         # 需要真实调用模型/Embedding 的用例（默认不跑）
 ```
 
@@ -293,11 +300,13 @@ pytest -m network         # 需要真实调用模型/Embedding 的用例（默�
 | `tests/test_metrics.py` | 指标计算：hit@k、MRR、准确率、稳定率、403 剔除 | 7 |
 | `tests/test_store.py` | SQLite：会话隔离、历史截断、级联删除、重开文件仍在 | 8 |
 | `tests/test_api.py` | 路由、SSE 事件格式（step/token/done/error）、404/422/500、演示页、文档上传/删除 | 26 |
+| `tests/test_service.py` | 两个入口共用的编排层：落库、换实例续聊、会话隔离、step 事件 | 5 |
+| `tests/test_cli.py` | 终端会话选择：续用最近一次、不抢占网页会话、`--new`、列表格式与本地时间 | 11 |
 
 两个设计要点：
 
 1. **工具测试用 `tmp_path` 造假项目**（`monkeypatch` 掉 `PROJECT_ROOT`），不依赖真实仓库内容，改代码不会误红。
-2. **做了一个变异检查**：把 `_resolve_path` 的越界校验改成 `if False`，5 个用例立刻失败；还原后 111 个全绿。
+2. **做了一个变异检查**：把 `_resolve_path` 的越界校验改成 `if False`，5 个用例立刻失败；还原后 127 个全绿。
    这说明用例真的在守行为，不是摆设。
 
 ## 七、环境变量
@@ -334,7 +343,7 @@ Embedding 模型在 `rag/embedding.py` 中指定（当前 `qwen3.7-text-embeddin
 | 6 | 评测体系：评测集 + 检索/工具/回答三层指标 + 消融实验 | 已完成 | `docs/评测说明.md`、`reports/` |
 | 9 | FastAPI 接口层 + SSE 流式 + SQLite 会话 | 已完成 | `api/`、`docs/接口说明.md` |
 | 10 | AST 符号索引：查定义 / 查调用点 | 已完成 | `src/project/code_index.py` |
-| 8 | pytest 自动化测试（111 个离线用例，零 API 费用） | 已完成 | `tests/`、`docs/测试说明.md` |
+| 8 | pytest 自动化测试（127 个离线用例，零 API 费用） | 已完成 | `tests/`、`docs/测试说明.md` |
 | — | 演示材料与 GitHub 展示整理 | 进行中 | — |
 
 > 说明：`项目说明.txt` 的六阶段是**目标规划**，`过程记录/` 的编号是**实际开发顺序**（中间拆出了多轮对话、RAG 两阶段）。
@@ -350,7 +359,8 @@ Embedding 模型在 `rag/embedding.py` 中指定（当前 `qwen3.7-text-embeddin
 
 ## 十、已知限制
 
-- 终端入口（`main.py`）仍用 `MemorySaver`，进程退出即丢历史；HTTP 入口（`api/`）已改用 SQLite
+- 终端与 HTTP 共用同一张会话表：同时开两个终端会续到同一个 `cli` 会话，上下文会互相串；
+  需要并行时用 `python main.py --new` 或 `--session` 指定不同 ID
 - 知识库为 11 篇 Python 官方教程，覆盖面限于语言基础，不含框架/项目代码语义
 - 端到端 p50：终端 2.53 s；HTTP 流式首字 2.78 s（含工具轮），串行调用未做并行
 - **只读约束仅靠系统提示，代码层未强制拦截**：模型可能幻觉出不存在的 `edit_file` 并尝试"改代码"
