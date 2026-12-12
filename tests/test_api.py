@@ -1,6 +1,10 @@
 # tests/test_api.py
 # HTTP 层测试：用假服务注入，验证路由、SSE 事件格式、错误码。不调用模型。
 
+from pathlib import Path
+
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -203,3 +207,39 @@ def test_delete_session_then_read_is_404(client):
 
     assert client.delete("/sessions/t1").status_code == 200
     assert client.get("/sessions/t1").status_code == 404
+
+
+# ==========================================
+# 9. 演示页面与代码根目录
+# ==========================================
+
+def test_root_serves_chat_page(client):
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert "DevMate" in response.text
+
+
+def test_health_reports_code_root(client):
+    body = client.get("/health").json()
+
+    assert Path(body["code_root"]).is_dir()
+
+
+# ==========================================
+# 9. 演示页面与代码根目录
+# ==========================================
+
+def test_root_serves_chat_page(client):
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert "DevMate" in response.text
+
+
+def test_health_reports_code_root(client):
+    body = client.get("/health").json()
+
+    assert Path(body["code_root"]).is_dir()

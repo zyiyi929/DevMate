@@ -3,6 +3,7 @@
 
 import pytest
 
+from rag import PROJECT_ROOT, resolve_code_root
 from src.project import tools
 from src.project.tools import (
     find_callers,
@@ -280,3 +281,49 @@ def test_find_callers_finds_local_call(sandbox):
 
     assert "pkg/other.py" in text
     assert "第 3 行" in text
+
+
+# ==========================================
+# 10. 被分析代码库的根目录可配置
+# ==========================================
+
+def test_resolve_code_root_uses_env(monkeypatch, tmp_path):
+    monkeypatch.setenv("DEVMATE_PROJECT_ROOT", str(tmp_path))
+
+    assert resolve_code_root() == tmp_path.resolve()
+
+
+def test_resolve_code_root_falls_back_to_package_root(monkeypatch):
+    monkeypatch.delenv("DEVMATE_PROJECT_ROOT", raising=False)
+
+    assert resolve_code_root() == PROJECT_ROOT
+
+
+def test_resolve_code_root_rejects_missing_dir(monkeypatch, tmp_path):
+    monkeypatch.setenv("DEVMATE_PROJECT_ROOT", str(tmp_path / "no_such_dir"))
+
+    with pytest.raises(ValueError):
+        resolve_code_root()
+
+
+# ==========================================
+# 10. 被分析代码库的根目录可配置
+# ==========================================
+
+def test_resolve_code_root_uses_env(monkeypatch, tmp_path):
+    monkeypatch.setenv("DEVMATE_PROJECT_ROOT", str(tmp_path))
+
+    assert resolve_code_root() == tmp_path.resolve()
+
+
+def test_resolve_code_root_falls_back_to_package_root(monkeypatch):
+    monkeypatch.delenv("DEVMATE_PROJECT_ROOT", raising=False)
+
+    assert resolve_code_root() == PROJECT_ROOT
+
+
+def test_resolve_code_root_rejects_missing_dir(monkeypatch, tmp_path):
+    monkeypatch.setenv("DEVMATE_PROJECT_ROOT", str(tmp_path / "no_such_dir"))
+
+    with pytest.raises(ValueError):
+        resolve_code_root()

@@ -9,7 +9,8 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from rag import CHROMA_DIR, PROJECT_ROOT
@@ -17,8 +18,14 @@ from rag import CHROMA_DIR, PROJECT_ROOT
 from .service import ChatService
 from .store import MessageStore
 
+# 工具层实际使用的分析根目录（可用 DEVMATE_PROJECT_ROOT 覆盖）
+from src.project.tools import PROJECT_ROOT as CODE_ROOT
+
 DEFAULT_DB = PROJECT_ROOT / "data" / "sessions.db"
 DEFAULT_COLLECTION = "devmate_documents"
+
+# 单页面演示界面（纯静态，无需 Node 构建）
+WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 
 
 # ==========================================
@@ -68,6 +75,16 @@ def create_app(service=None, store=None) -> FastAPI:
     app.state.store = store
     app.state.service = service
 
+    # ---------- 演示界面 ----------
+
+    if WEB_DIR.is_dir():
+        app.mount("/web", StaticFiles(directory=str(WEB_DIR), html=True), name="web")
+
+        @app.get("/", include_in_schema=False)
+        def index():
+            """根路径直接给聊天页面，省得演示时还要记 /web/index.html。"""
+            return FileResponse(WEB_DIR / "index.html")
+
     # ---------- 自检 ----------
 
     @app.get("/health")
@@ -89,6 +106,7 @@ def create_app(service=None, store=None) -> FastAPI:
             "status": "ok",
             "model": os.getenv("DASHSCOPE_MODEL", "qwen3.7-flash"),
             "thinking": os.getenv("QWEN_ENABLE_THINKING", "false"),
+            "code_root": str(CODE_ROOT),
             "knowledge_base": kb,
             "sessions": len(store.list_sessions()),
         }

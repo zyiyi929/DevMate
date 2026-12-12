@@ -7,7 +7,8 @@ from pathlib import Path
 
 from langchain_core.tools import tool
 
-from rag import PROJECT_ROOT
+from rag import PROJECT_ROOT as DEVMATE_ROOT
+from rag import resolve_code_root
 from rag.retrieval import search_documents
 from src.project.code_index import build_index
 from src.project.code_index import find_callers as find_callers_index
@@ -16,6 +17,10 @@ from src.project.code_index import find_definitions
 # ==========================================
 # 1. 常量与安全边界
 # ==========================================
+
+# 被分析的代码库根目录：默认本仓库；设 DEVMATE_PROJECT_ROOT 可指向任意仓库。
+# 只读白名单、目录树、搜索、读文件都以此为边界。
+PROJECT_ROOT = resolve_code_root(DEVMATE_ROOT)
 
 # 遍历目录时跳过的目录（虚拟环境、版本库、缓存、向量库等）
 IGNORED_DIRS = {

@@ -5,7 +5,7 @@
 
 > **当前进度（截至 2026-12-12）**：Agent 主流程、评测体系、HTTP 接口层、自动化测试均已完成。
 > 已落地：多轮对话 · Python 环境查询 · 本地知识库检索 · 项目结构查看 · 代码关键字搜索 · 文件内容读取 ·
-> AST 符号查找与调用点查询 · FastAPI 接口（SSE 流式 + SQLite 会话）· 84 个离线测试 ·
+> AST 符号查找与调用点查询 · FastAPI 接口（SSE 流式 + SQLite 会话）· 89 个离线测试 ·
 > **80 题评测集（48 检索 + 32 工具，含 36 道难样本）+ 片段级指标 + 三次采样稳定性 + 消融实验**。
 > 完整需求与六阶段规划见 `项目说明.txt`，阶段记录见 `过程记录/`，评测方法见 `docs/评测说明.md`。
 
@@ -70,6 +70,9 @@ DevMate/
 ├── visualize_workflow.py         # 导出 LangGraph 结构图（Mermaid）
 ├── langgraph_demo.py             # 学习用最小示例：StateGraph + 单工具
 ├── devmate_workflow.mmd          # 由 visualize_workflow.py 生成的结构图
+│
+├── web/
+│   └── index.html                # 单文件聊天界面（原生 JS + SSE，无需构建）
 │
 ├── api/                          # HTTP 接口层（FastAPI）
 │   ├── app.py                    # 路由：/health /chat /chat/stream /sessions
@@ -186,7 +189,11 @@ DevMate/
 
 ```powershell
 uvicorn api.app:app --reload --port 8000
+# 浏览器打开 http://127.0.0.1:8000 就是聊天界面（web/index.html，无构建步骤）
 ```
+
+界面是单文件纯静态页：POST `/chat/stream` 读 SSE，把 `step` 事件渲染成工具轨迹、
+`token` 逐字追加；左侧栏列会话（可切换、删除），回答下方显示首字延迟、总耗时与 token。
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
@@ -229,24 +236,24 @@ graph TD;
 ## 六之二、自动化测试
 
 ```powershell
-pytest                    # 84 个离线用例，约 11 秒，零 API 费用
+pytest                    # 89 个离线用例，约 12 秒，零 API 费用
 pytest -m network         # 需要真实调用模型/Embedding 的用例（默认不跑）
 ```
 
 | 测试文件 | 覆盖内容 | 用例数 |
 |---|---|---|
-| `tests/test_tools.py` | 7 个工具的返回值、边界、越界拦截、AST 工具 | 30 |
+| `tests/test_tools.py` | 7 个工具的返回值、边界、越界拦截、AST 工具、代码根目录解析 | 33 |
 | `tests/test_code_index.py` | AST 索引：定义定位、跨文件调用、语法错误容错 | 10 |
 | `tests/test_rag_offline.py` | 文档加载、chunk 切分与 `chunk_size` 单调性 | 6 |
 | `tests/test_workflow_graph.py` | 图编排：工具路由、ToolNode 真实执行、跨轮记忆、会话隔离、异常兜底 | 9 |
 | `tests/test_metrics.py` | 指标计算：hit@k、MRR、准确率、稳定率、403 剔除 | 7 |
 | `tests/test_store.py` | SQLite：会话隔离、历史截断、级联删除、重开文件仍在 | 8 |
-| `tests/test_api.py` | 路由、SSE 事件格式（step/token/done/error）、404/422/500 | 14 |
+| `tests/test_api.py` | 路由、SSE 事件格式（step/token/done/error）、404/422/500、演示页 | 16 |
 
 两个设计要点：
 
 1. **工具测试用 `tmp_path` 造假项目**（`monkeypatch` 掉 `PROJECT_ROOT`），不依赖真实仓库内容，改代码不会误红。
-2. **做了一个变异检查**：把 `_resolve_path` 的越界校验改成 `if False`，5 个用例立刻失败；还原后 84 个全绿。
+2. **做了一个变异检查**：把 `_resolve_path` 的越界校验改成 `if False`，5 个用例立刻失败；还原后 89 个全绿。
    这说明用例真的在守行为，不是摆设。
 
 ## 七、环境变量
@@ -257,6 +264,8 @@ pytest -m network         # 需要真实调用模型/Embedding 的用例（默�
 | `DASHSCOPE_BASE_URL` | 否 | `https://dashscope.aliyuncs.com/compatible-mode/v1` | 必须与 Key 所属地域一致，跨地域会 401 |
 | `DASHSCOPE_MODEL` | 否 | `qwen3.7-flash` | 对话模型 ID，改这一行即可换模型 |
 | `QWEN_ENABLE_THINKING` | 否 | `false` | 是否开启思考链。实测同一问题：开 2.4s/987 token，关 0.5s/807 token；本项目工具意图明确，默认关闭 |
+| `DEVMATE_PROJECT_ROOT` | 否 | 仓库自身 | **被分析**的代码库根目录。填了就能对着任意仓库提问，只读白名单以它为边界；向量库与 SQLite 仍在 DevMate 的 `data/` 下 |
+| `DEVMATE_DB` | 否 | `data/sessions.db` | SQLite 会话库路径 |
 
 当前默认用 `qwen-flash`（最低价档、支持工具调用）。原先的 `qwen3.7-plus` 免费额度用尽后返回
 `403 Free quota exhausted`，换模型不需要改代码，只改 `.env` 一行；
@@ -281,7 +290,7 @@ Embedding 模型在 `rag/embedding.py` 中指定（当前 `qwen3.7-text-embeddin
 | 6 | 评测体系：评测集 + 检索/工具/回答三层指标 + 消融实验 | 已完成 | `docs/评测说明.md`、`reports/` |
 | 9 | FastAPI 接口层 + SSE 流式 + SQLite 会话 | 已完成 | `api/`、`docs/接口说明.md` |
 | 10 | AST 符号索引：查定义 / 查调用点 | 已完成 | `src/project/code_index.py` |
-| 8 | pytest 自动化测试（84 个离线用例，零 API 费用） | 已完成 | `tests/`、`docs/测试说明.md` |
+| 8 | pytest 自动化测试（89 个离线用例，零 API 费用） | 已完成 | `tests/`、`docs/测试说明.md` |
 | — | 演示材料与 GitHub 展示整理 | 进行中 | — |
 
 > 说明：`项目说明.txt` 的六阶段是**目标规划**，`过程记录/` 的编号是**实际开发顺序**（中间拆出了多轮对话、RAG 两阶段）。
