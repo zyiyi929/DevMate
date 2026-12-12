@@ -26,6 +26,9 @@ def build_agent():
         agent = build_agent()
         result = agent.invoke({"messages": [HumanMessage(content="...")]})
         result["messages"][-1].content
+
+    注意：这个图不带记忆（`checkpointer=False`），只适合单轮调用。
+    需要多轮上下文请用 `api/service.py` 的 `ChatService`，历史由 SQLite 提供。
     """
 
     return devmate_graph

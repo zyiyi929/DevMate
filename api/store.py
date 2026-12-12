@@ -1,5 +1,6 @@
 # api/store.py
-# 会话与消息的 SQLite 存储。用它替代 MemorySaver：进程重启后历史还在。
+# 会话与消息的 SQLite 存储：全项目唯一的记忆来源。
+# 终端入口（main.py）与 HTTP 入口（api/）共用这张表，进程重启后历史还在。
 
 import sqlite3
 from contextlib import contextmanager

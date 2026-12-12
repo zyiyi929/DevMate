@@ -107,10 +107,13 @@ def build_graph(model=None, checkpointer=None):
 
 
 # ==========================================
-# 5. 编译默认工作流（内存记忆，进程结束即清空）
+# 5. 编译一个无记忆的图（冒烟测试 / 评测 / 结构可视化用）
 # ==========================================
 
-devmate_graph = build_graph()
+# 全项目的"记忆"只有一份来源：api/store.py 的 SQLite。
+# 这里不再挂 MemorySaver——原来的终端入口用它，进程一退历史就没了，
+# 和 HTTP 入口行为不一致。要带记忆请用 api/service.py 的 ChatService。
+devmate_graph = build_graph(checkpointer=False)
 
 
 # ==========================================
@@ -118,17 +121,17 @@ devmate_graph = build_graph()
 # ==========================================
 
 def invoke_devmate(question: str, thread_id: str = "default") -> str:
-    """在指定会话中执行一次完整的“提问 → 工具 → 回答”流程。"""
+    """单轮执行一次"提问 → 工具 → 回答"，不带历史。
 
-    # 只传入本轮新问题，历史由 checkpointer 按 thread_id 自动读取
+    `thread_id` 仅为兼容旧调用保留：图已无 checkpointer，传了也不起作用。
+    需要多轮上下文请走 `ChatService`（历史由 SQLite 拼进每轮 messages）。
+    """
+
+    # 只传本轮问题：这个接口不做多轮，历史由 ChatService 负责拼接
     input_state = {
         "messages": [HumanMessage(content=question)]
     }
 
-    config = {
-        "configurable": {"thread_id": thread_id}
-    }
-
-    result = devmate_graph.invoke(input_state, config=config)
+    result = devmate_graph.invoke(input_state)
 
     return result["messages"][-1].content

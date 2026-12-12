@@ -871,6 +871,19 @@
   const esc = (s) =>
     String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+  // 库里存的是 UTC，直接截字符串会显示成 8 小时前；交给浏览器按本地时区格式化
+  const localTime = (raw) => {
+    if (!raw) return "";
+    const when = new Date(raw);
+    if (Number.isNaN(when.getTime())) return String(raw).slice(5, 16);
+    return when.toLocaleString("zh-CN", {
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
   function newThreadId() {
     if (crypto.randomUUID) return crypto.randomUUID().replace(/-/g, "").slice(0, 12);
     return Math.random().toString(16).slice(2, 14);
@@ -1129,7 +1142,7 @@
         row.innerHTML = `
           <div>
             <div class="session-name">${esc(item.thread_id)}</div>
-            <div class="session-meta">${item.message_count} 条 · ${esc((item.updated_at || "").slice(5, 16))}</div>
+            <div class="session-meta">${item.message_count} 条 · ${esc(localTime(item.updated_at))}</div>
           </div>
           <button class="session-del" title="删除会话">×</button>`;
         row.onclick = (event) => {
