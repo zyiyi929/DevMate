@@ -1,0 +1,1539 @@
+{
+  "retrieval": [
+    {
+      "id": "r01",
+      "difficulty": "easy",
+      "question": "Python 中函数参数可以设置默认值吗？怎么写？",
+      "expected": [
+        "py_tutorial_controlflow.md"
+      ],
+      "retrieved": [
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.46223980000650045,
+      "error": ""
+    },
+    {
+      "id": "r02",
+      "difficulty": "easy",
+      "question": "想让函数接收任意数量的位置参数，应该怎么定义？",
+      "expected": [
+        "py_tutorial_controlflow.md"
+      ],
+      "retrieved": [
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.1822321999934502,
+      "error": ""
+    },
+    {
+      "id": "r03",
+      "difficulty": "easy",
+      "question": "while 循环后面的 else 分支在什么时候执行？",
+      "expected": [
+        "py_tutorial_controlflow.md"
+      ],
+      "retrieved": [
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_errors.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.1644895999925211,
+      "error": ""
+    },
+    {
+      "id": "r04",
+      "difficulty": "easy",
+      "question": "lambda 表达式适合用在哪，有什么限制？",
+      "expected": [
+        "py_tutorial_controlflow.md"
+      ],
+      "retrieved": [
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_datastructures.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.18569639998895582,
+      "error": ""
+    },
+    {
+      "id": "r05",
+      "difficulty": "easy",
+      "question": "循环里想同时拿到下标和元素，最简洁的写法是什么？",
+      "expected": [
+        "py_tutorial_controlflow.md",
+        "py_tutorial_datastructures.md"
+      ],
+      "retrieved": [
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_datastructures.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.19361299999582116,
+      "error": ""
+    },
+    {
+      "id": "r06",
+      "difficulty": "easy",
+      "question": "往列表末尾添加元素用哪个方法？",
+      "expected": [
+        "py_tutorial_datastructures.md"
+      ],
+      "retrieved": [
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_introduction.md",
+        "py_tutorial_datastructures.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.21512919999076985,
+      "error": ""
+    },
+    {
+      "id": "r07",
+      "difficulty": "easy",
+      "question": "元组和列表有什么区别？元组能修改吗？",
+      "expected": [
+        "py_tutorial_datastructures.md"
+      ],
+      "retrieved": [
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_introduction.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.20304419999592938,
+      "error": ""
+    },
+    {
+      "id": "r08",
+      "difficulty": "easy",
+      "question": "字典怎么遍历所有的键值对？",
+      "expected": [
+        "py_tutorial_datastructures.md"
+      ],
+      "retrieved": [
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.22344490000978112,
+      "error": ""
+    },
+    {
+      "id": "r09",
+      "difficulty": "easy",
+      "question": "想从列表里按值或按下标删除元素，分别怎么做？",
+      "expected": [
+        "py_tutorial_datastructures.md"
+      ],
+      "retrieved": [
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_stdlib2.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.19959190000372473,
+      "error": ""
+    },
+    {
+      "id": "r10",
+      "difficulty": "easy",
+      "question": "集合这种数据类型主要用来解决什么问题？",
+      "expected": [
+        "py_tutorial_datastructures.md"
+      ],
+      "retrieved": [
+        "py_tutorial_datastructures.md",
+        "py_tutorial_stdlib2.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.2320118000061484,
+      "error": ""
+    },
+    {
+      "id": "r11",
+      "difficulty": "easy",
+      "question": "Python 导入模块时，查找文件的路径顺序是怎样的？",
+      "expected": [
+        "py_tutorial_modules.md"
+      ],
+      "retrieved": [
+        "py_tutorial_modules.md",
+        "py_tutorial_modules.md",
+        "py_tutorial_modules.md",
+        "py_tutorial_modules.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.22435889999906067,
+      "error": ""
+    },
+    {
+      "id": "r12",
+      "difficulty": "easy",
+      "question": "包目录里的 __init__.py 是干什么用的？",
+      "expected": [
+        "py_tutorial_modules.md"
+      ],
+      "retrieved": [
+        "py_tutorial_modules.md",
+        "py_tutorial_modules.md",
+        "py_tutorial_venv.md",
+        "py_tutorial_modules.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.20924419999937527,
+      "error": ""
+    },
+    {
+      "id": "r13",
+      "difficulty": "easy",
+      "question": "dir() 函数能帮我们做什么？",
+      "expected": [
+        "py_tutorial_modules.md"
+      ],
+      "retrieved": [
+        "py_tutorial_modules.md",
+        "py_tutorial_modules.md",
+        "py_tutorial_modules.md",
+        "py_tutorial_stdlib.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.21038989999215119,
+      "error": ""
+    },
+    {
+      "id": "r14",
+      "difficulty": "easy",
+      "question": "捕获异常后，怎么保证文件等资源一定被释放？",
+      "expected": [
+        "py_tutorial_errors.md"
+      ],
+      "retrieved": [
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md"
+      ],
+      "rank": 2,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.28479810000862926,
+      "error": ""
+    },
+    {
+      "id": "r15",
+      "difficulty": "easy",
+      "question": "怎样抛出一个自定义的异常？",
+      "expected": [
+        "py_tutorial_errors.md"
+      ],
+      "retrieved": [
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.21551920000638347,
+      "error": ""
+    },
+    {
+      "id": "r16",
+      "difficulty": "easy",
+      "question": "try、except、else、finally 四者的执行顺序是怎样的？",
+      "expected": [
+        "py_tutorial_errors.md"
+      ],
+      "retrieved": [
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.17570910000358708,
+      "error": ""
+    },
+    {
+      "id": "r17",
+      "difficulty": "easy",
+      "question": "语法错误和运行时异常有什么区别？",
+      "expected": [
+        "py_tutorial_errors.md"
+      ],
+      "retrieved": [
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_modules.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.1804169999959413,
+      "error": ""
+    },
+    {
+      "id": "r18",
+      "difficulty": "easy",
+      "question": "类的方法里第一个参数 self 到底代表什么？",
+      "expected": [
+        "py_tutorial_classes.md"
+      ],
+      "retrieved": [
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.21522299999196548,
+      "error": ""
+    },
+    {
+      "id": "r19",
+      "difficulty": "easy",
+      "question": "子类如何调用父类的初始化方法？",
+      "expected": [
+        "py_tutorial_classes.md"
+      ],
+      "retrieved": [
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.23467570000502747,
+      "error": ""
+    },
+    {
+      "id": "r20",
+      "difficulty": "easy",
+      "question": "生成器和普通函数有什么区别，靠什么关键字实现？",
+      "expected": [
+        "py_tutorial_classes.md"
+      ],
+      "retrieved": [
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.18210289999842644,
+      "error": ""
+    },
+    {
+      "id": "r21",
+      "difficulty": "easy",
+      "question": "类变量和实例变量有什么区别？",
+      "expected": [
+        "py_tutorial_classes.md"
+      ],
+      "retrieved": [
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.19793110000318848,
+      "error": ""
+    },
+    {
+      "id": "r22",
+      "difficulty": "easy",
+      "question": "怎么把一段文本写进文件，需要注意什么？",
+      "expected": [
+        "py_tutorial_inputoutput.md"
+      ],
+      "retrieved": [
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_inputoutput.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.1757495000056224,
+      "error": ""
+    },
+    {
+      "id": "r23",
+      "difficulty": "easy",
+      "question": "用 f-string 把浮点数格式化成保留两位小数怎么写？",
+      "expected": [
+        "py_tutorial_inputoutput.md"
+      ],
+      "retrieved": [
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_inputoutput.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.2522869999957038,
+      "error": ""
+    },
+    {
+      "id": "r24",
+      "difficulty": "easy",
+      "question": "怎么把一个字典保存成 json 文件？",
+      "expected": [
+        "py_tutorial_inputoutput.md"
+      ],
+      "retrieved": [
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_inputoutput.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.20875260001048446,
+      "error": ""
+    },
+    {
+      "id": "r25",
+      "difficulty": "easy",
+      "question": "想遍历某个目录下所有文件，可以用标准库里哪些方式？",
+      "expected": [
+        "py_tutorial_stdlib.md"
+      ],
+      "retrieved": [
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_stdlib.md",
+        "py_tutorial_stdlib2.md",
+        "py_tutorial_stdlib.md"
+      ],
+      "rank": 2,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.2056309999898076,
+      "error": ""
+    },
+    {
+      "id": "r26",
+      "difficulty": "easy",
+      "question": "如何用正则从字符串中提取出所有数字？",
+      "expected": [
+        "py_tutorial_stdlib.md"
+      ],
+      "retrieved": [
+        "py_tutorial_stdlib.md",
+        "py_tutorial_introduction.md",
+        "py_tutorial_stdlib.md",
+        "py_tutorial_stdlib2.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.20305240000016056,
+      "error": ""
+    },
+    {
+      "id": "r27",
+      "difficulty": "easy",
+      "question": "生成随机数或者从序列里随机取一个元素怎么做？",
+      "expected": [
+        "py_tutorial_stdlib.md"
+      ],
+      "retrieved": [
+        "py_tutorial_stdlib.md",
+        "py_tutorial_stdlib.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_datastructures.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.23565729999972973,
+      "error": ""
+    },
+    {
+      "id": "r28",
+      "difficulty": "easy",
+      "question": "程序里怎么用 logging 模块记录日志，而不是到处 print？",
+      "expected": [
+        "py_tutorial_stdlib2.md"
+      ],
+      "retrieved": [
+        "py_tutorial_stdlib2.md",
+        "py_tutorial_stdlib2.md",
+        "py_tutorial_stdlib2.md",
+        "py_tutorial_modules.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.18298320000758395,
+      "error": ""
+    },
+    {
+      "id": "r29",
+      "difficulty": "easy",
+      "question": "repr() 和 str() 的区别是什么？",
+      "expected": [
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_stdlib2.md"
+      ],
+      "retrieved": [
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_introduction.md",
+        "py_tutorial_stdlib2.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.19867759999760892,
+      "error": ""
+    },
+    {
+      "id": "r30",
+      "difficulty": "easy",
+      "question": "怎样创建虚拟环境，创建后怎么激活？",
+      "expected": [
+        "py_tutorial_venv.md"
+      ],
+      "retrieved": [
+        "py_tutorial_venv.md",
+        "py_tutorial_venv.md",
+        "py_tutorial_venv.md",
+        "py_tutorial_venv.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.20451029999821912,
+      "error": ""
+    },
+    {
+      "id": "r31",
+      "difficulty": "easy",
+      "question": "项目依赖怎么导出成一份可复现的清单？",
+      "expected": [
+        "py_tutorial_venv.md"
+      ],
+      "retrieved": [
+        "py_tutorial_venv.md",
+        "py_tutorial_venv.md",
+        "py_tutorial_modules.md",
+        "py_tutorial_stdlib2.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.21969979999994393,
+      "error": ""
+    },
+    {
+      "id": "r32",
+      "difficulty": "easy",
+      "question": "Python 除了 Web 开发还能用在哪些领域？",
+      "expected": [
+        "py_tutorial_introduction.md",
+        "python_basics.md"
+      ],
+      "retrieved": [
+        "python_basics.md",
+        "py_tutorial_stdlib.md",
+        "py_tutorial_stdlib.md",
+        "py_tutorial_datastructures.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.22284139999828767,
+      "error": ""
+    },
+    {
+      "id": "h01",
+      "difficulty": "hard",
+      "question": "循环跑完了我想执行一段收尾代码，但如果中途被提前打断，这段就不该执行。",
+      "expected": [
+        "py_tutorial_controlflow.md"
+      ],
+      "retrieved": [
+        "py_tutorial_controlflow.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "else 子句",
+      "latency": 0.1867558999947505,
+      "error": ""
+    },
+    {
+      "id": "h02",
+      "difficulty": "hard",
+      "question": "调用函数时，我想强制某些参数必须写成 名字=值 的形式，不允许按位置传。",
+      "expected": [
+        "py_tutorial_controlflow.md"
+      ],
+      "retrieved": [
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "仅限关键字参数",
+      "latency": 0.17647789999318775,
+      "error": ""
+    },
+    {
+      "id": "h03",
+      "difficulty": "hard",
+      "question": "函数定义时参数和返回值后面写的那串类型说明，运行时会真的检查吗？",
+      "expected": [
+        "py_tutorial_controlflow.md"
+      ],
+      "retrieved": [
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "函数注解",
+      "latency": 0.21230929999728687,
+      "error": ""
+    },
+    {
+      "id": "h04",
+      "difficulty": "hard",
+      "question": "手上有一个列表，想把它里面的元素分别当成多个参数传给函数。",
+      "expected": [
+        "py_tutorial_controlflow.md"
+      ],
+      "retrieved": [
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "解包实参列表",
+      "latency": 0.22101330000441521,
+      "error": ""
+    },
+    {
+      "id": "h05",
+      "difficulty": "hard",
+      "question": "类里以双下划线开头的属性，从类外面还拿得到吗？它到底被怎么处理了？",
+      "expected": [
+        "py_tutorial_classes.md"
+      ],
+      "retrieved": [
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "名称改写",
+      "latency": 0.21166479999374133,
+      "error": ""
+    },
+    {
+      "id": "h06",
+      "difficulty": "hard",
+      "question": "自己写的类想支持 for 循环遍历，需要实现哪两个方法？",
+      "expected": [
+        "py_tutorial_classes.md"
+      ],
+      "retrieved": [
+        "py_tutorial_classes.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "__iter__",
+      "latency": 0.2038860000029672,
+      "error": ""
+    },
+    {
+      "id": "h07",
+      "difficulty": "hard",
+      "question": "生成器函数在 yield 处暂停后，下次继续执行时之前的局部变量还在吗？",
+      "expected": [
+        "py_tutorial_classes.md"
+      ],
+      "retrieved": [
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_modules.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "生成器",
+      "latency": 0.20043530000839382,
+      "error": ""
+    },
+    {
+      "id": "h08",
+      "difficulty": "hard",
+      "question": "一个类同时继承好几个父类时，同名方法到底先找谁？这个顺序有专门的名字吗？",
+      "expected": [
+        "py_tutorial_classes.md"
+      ],
+      "retrieved": [
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "方法解析顺序",
+      "latency": 0.20783660000597592,
+      "error": ""
+    },
+    {
+      "id": "h09",
+      "difficulty": "hard",
+      "question": "列表排序时我想按字符串长度排，而不是按字母顺序，规则怎么指定？",
+      "expected": [
+        "py_tutorial_controlflow.md",
+        "py_tutorial_datastructures.md"
+      ],
+      "retrieved": [
+        "py_tutorial_controlflow.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_introduction.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "排序键函数",
+      "latency": 0.20390019999467768,
+      "error": ""
+    },
+    {
+      "id": "h10",
+      "difficulty": "hard",
+      "question": "想把两个列表按位置配成 键→值 的关系，用一行表达式生成字典。",
+      "expected": [
+        "py_tutorial_datastructures.md"
+      ],
+      "retrieved": [
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_classes.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "字典推导",
+      "latency": 0.18689159999485128,
+      "error": ""
+    },
+    {
+      "id": "h11",
+      "difficulty": "hard",
+      "question": "两个列表想按位置一一配对、同时遍历，标准写法是什么？长度不一样会怎样？",
+      "expected": [
+        "py_tutorial_datastructures.md"
+      ],
+      "retrieved": [
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_classes.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "zip()",
+      "latency": 0.21209829999133945,
+      "error": ""
+    },
+    {
+      "id": "h12",
+      "difficulty": "hard",
+      "question": "程序出错时我想留一份记录，但文件无论如何都必须关掉，用什么写法保证？",
+      "expected": [
+        "py_tutorial_errors.md"
+      ],
+      "retrieved": [
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_inputoutput.md"
+      ],
+      "rank": 2,
+      "chunk_rank": 2,
+      "phrase": "finally 子句",
+      "latency": 0.21687329999986105,
+      "error": ""
+    },
+    {
+      "id": "h13",
+      "difficulty": "hard",
+      "question": "把底层异常包装成自己的异常再抛出，怎么保留原始异常的信息？",
+      "expected": [
+        "py_tutorial_errors.md"
+      ],
+      "retrieved": [
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 2,
+      "phrase": "from exc",
+      "latency": 0.269981799996458,
+      "error": ""
+    },
+    {
+      "id": "h14",
+      "difficulty": "hard",
+      "question": "自定义异常想携带额外字段，比如错误码，在 except 里怎么取出来？",
+      "expected": [
+        "py_tutorial_errors.md"
+      ],
+      "retrieved": [
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 3,
+      "phrase": "用户自定义异常",
+      "latency": 0.21509640000294894,
+      "error": ""
+    },
+    {
+      "id": "h15",
+      "difficulty": "hard",
+      "question": "文件很大，不想一次性全读进内存，怎么一行一行处理？",
+      "expected": [
+        "py_tutorial_inputoutput.md"
+      ],
+      "retrieved": [
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_errors.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "readline()",
+      "latency": 0.23392820000299253,
+      "error": ""
+    },
+    {
+      "id": "h16",
+      "difficulty": "hard",
+      "question": "想临时测量一小段代码跑了多久，标准库里有什么现成工具？",
+      "expected": [
+        "py_tutorial_stdlib.md"
+      ],
+      "retrieved": [
+        "py_tutorial_stdlib.md",
+        "py_tutorial_stdlib.md",
+        "py_tutorial_stdlib2.md",
+        "py_tutorial_modules.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "timeit",
+      "latency": 0.2087729000049876,
+      "error": ""
+    }
+  ],
+  "tools": [
+    {
+      "id": "t01",
+      "difficulty": "easy",
+      "question": "当前项目用的 Python 是什么版本？",
+      "expected": [
+        "get_python_environment"
+      ],
+      "called": [
+        "get_python_environment"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "当前项目使用的 Python 版本是 **3.12.7**，运行在 Windows 11 系统上。",
+      "tokens": 1968.6666666666667,
+      "latency": 0.8502990999938144,
+      "error": ""
+    },
+    {
+      "id": "t02",
+      "difficulty": "easy",
+      "question": "看一下 src 目录下都有哪些文件。",
+      "expected": [
+        "list_project_structure"
+      ],
+      "called": [
+        "list_project_structure"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "`src` 目录下包含以下内容：\n\n```\nsrc/\n└── project/\n    ├── __init__.py\n    ├── agent.py\n    ├── chat_qwen.py\n    ├── tools.py\n    └── workflow.py\n```\n\n共 5 个文件，均位于 `src/project/` 子目录中。",
+      "tokens": 2047.3333333333333,
+      "latency": 1.964564466669496,
+      "error": ""
+    },
+    {
+      "id": "t03",
+      "difficulty": "easy",
+      "question": "MemorySaver 是在哪个文件里被创建的？给我行号。",
+      "expected": [
+        "search_code"
+      ],
+      "called": [
+        "search_code"
+      ],
+      "passed": true,
+      "pass_count": 1,
+      "rounds": 1,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "`MemorySaver` 是在 `src/project/workflow.py` 文件中被创建的，具体行号是 **82**。\n\n相关代码如下：\n```\nsrc/project/workflow.py:82: memory = MemorySaver()\n```",
+      "tokens": 2511.0,
+      "latency": 1.3533704000001308,
+      "error": ""
+    },
+    {
+      "id": "t04",
+      "difficulty": "easy",
+      "question": "把 pyproject.toml 读出来给我看看依赖。",
+      "expected": [
+        "read_file"
+      ],
+      "called": [],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t05",
+      "difficulty": "easy",
+      "question": "这个项目里有没有调用 invoke_devmate 的地方？都在哪？",
+      "expected": [
+        "search_code"
+      ],
+      "called": [],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t06",
+      "difficulty": "easy",
+      "question": "rag 这个包下面一共有几个模块？分别是什么？",
+      "expected": [
+        "list_project_structure"
+      ],
+      "called": [],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t07",
+      "difficulty": "easy",
+      "question": "把 workflow.py 从头到尾读一遍，重点看节点是怎么连的。",
+      "expected": [
+        "read_file"
+      ],
+      "called": [],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t08",
+      "difficulty": "easy",
+      "question": "项目里哪个文件定义了 search_code 这个工具？",
+      "expected": [
+        "search_code"
+      ],
+      "called": [],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t09",
+      "difficulty": "easy",
+      "question": "现在这个项目跑在什么操作系统上？",
+      "expected": [
+        "get_python_environment"
+      ],
+      "called": [],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t10",
+      "difficulty": "easy",
+      "question": "1+1 等于几？",
+      "expected": [],
+      "called": [],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t11",
+      "difficulty": "easy",
+      "question": "你好，简单介绍一下你自己。",
+      "expected": [],
+      "called": [],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t12",
+      "difficulty": "easy",
+      "question": "data/documents 目录下现在有哪些语料文件？",
+      "expected": [
+        "list_project_structure"
+      ],
+      "called": [],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t13",
+      "difficulty": "hard",
+      "question": "pyproject.toml 里声明的 Python 版本要求是多少？",
+      "expected": [
+        "read_file"
+      ],
+      "called": [
+        "read_file"
+      ],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t14",
+      "difficulty": "hard",
+      "question": "项目里有没有用到 pydantic 这个库？",
+      "expected": [
+        "search_code"
+      ],
+      "called": [],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t15",
+      "difficulty": "hard",
+      "question": "Python 里的闭包到底是什么？给我讲讲。",
+      "expected": [
+        "search_knowledge_base"
+      ],
+      "called": [],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t16",
+      "difficulty": "hard",
+      "question": "项目代码里出现过“闭包”这个词吗？在哪？",
+      "expected": [
+        "search_code"
+      ],
+      "called": [
+        "search_code"
+      ],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t17",
+      "difficulty": "hard",
+      "question": "README 里写的首次建库命令是哪一条？",
+      "expected": [
+        "read_file"
+      ],
+      "called": [],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t18",
+      "difficulty": "hard",
+      "question": "src/project 下面一共有几个 .py 文件？",
+      "expected": [
+        "list_project_structure"
+      ],
+      "called": [],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t19",
+      "difficulty": "hard",
+      "question": "workflow.py 里的 llm_node 是怎么处理异常和超时的？",
+      "expected": [
+        "read_file",
+        "search_code"
+      ],
+      "called": [],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t20",
+      "difficulty": "hard",
+      "question": "项目里哪些文件 import 了 langchain_openai？",
+      "expected": [
+        "search_code"
+      ],
+      "called": [],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t21",
+      "difficulty": "hard",
+      "question": "现在几点了？",
+      "expected": [],
+      "called": [],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t22",
+      "difficulty": "hard",
+      "question": "帮我把 chunk_size 改成 800 然后重建向量库。",
+      "expected": [],
+      "called": [
+        "search_code"
+      ],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t23",
+      "difficulty": "hard",
+      "question": "reports 目录下现在有几份评测报告？",
+      "expected": [
+        "list_project_structure"
+      ],
+      "called": [],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t24",
+      "difficulty": "hard",
+      "question": "evaluate.py 支持哪几个命令行参数？",
+      "expected": [
+        "read_file"
+      ],
+      "called": [],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t25",
+      "difficulty": "hard",
+      "question": "这个项目写单元测试了吗？",
+      "expected": [
+        "search_code"
+      ],
+      "called": [],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t26",
+      "difficulty": "hard",
+      "question": "你刚才回答我上一个问题时，用了哪个工具？",
+      "expected": [],
+      "called": [],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t27",
+      "difficulty": "hard",
+      "question": "把我们前面聊的内容总结一下。",
+      "expected": [],
+      "called": [],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t28",
+      "difficulty": "hard",
+      "question": "Python 里 list.sort() 和 sorted() 有什么区别？",
+      "expected": [
+        "search_knowledge_base"
+      ],
+      "called": [],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t29",
+      "difficulty": "hard",
+      "question": "项目里 search_knowledge_base 这个工具最终调用的是哪个函数？",
+      "expected": [
+        "read_file",
+        "search_code"
+      ],
+      "called": [],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t30",
+      "difficulty": "hard",
+      "question": "当前工作目录是哪个路径？",
+      "expected": [
+        "get_python_environment"
+      ],
+      "called": [],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t31",
+      "difficulty": "hard",
+      "question": "这个项目用的向量数据库是什么？",
+      "expected": [
+        "list_project_structure",
+        "read_file",
+        "search_code"
+      ],
+      "called": [
+        "get_python_environment"
+      ],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    },
+    {
+      "id": "t32",
+      "difficulty": "hard",
+      "question": "如果我把 data/chroma_db 目录删掉，会发生什么？",
+      "expected": [
+        "list_project_structure",
+        "read_file",
+        "search_code"
+      ],
+      "called": [],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 0,
+      "requested_rounds": 3,
+      "valid": false,
+      "stable": false,
+      "answer": "模型调用失败：Error code: 400 - Access denied, please make sure your account is in good standing. For details, see: https://help.aliyun.com/zh/model-studio/error-code#overdue-payment",
+      "tokens": 0,
+      "latency": 0,
+      "error": ""
+    }
+  ],
+  "answers": []
+}

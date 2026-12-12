@@ -1,0 +1,1831 @@
+{
+  "retrieval": [
+    {
+      "id": "r01",
+      "difficulty": "easy",
+      "question": "Python 中函数参数可以设置默认值吗？怎么写？",
+      "expected": [
+        "py_tutorial_controlflow.md"
+      ],
+      "retrieved": [
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.39771450000989717,
+      "error": ""
+    },
+    {
+      "id": "r02",
+      "difficulty": "easy",
+      "question": "想让函数接收任意数量的位置参数，应该怎么定义？",
+      "expected": [
+        "py_tutorial_controlflow.md"
+      ],
+      "retrieved": [
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.15472580000641756,
+      "error": ""
+    },
+    {
+      "id": "r03",
+      "difficulty": "easy",
+      "question": "while 循环后面的 else 分支在什么时候执行？",
+      "expected": [
+        "py_tutorial_controlflow.md"
+      ],
+      "retrieved": [
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_errors.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.16116299999703187,
+      "error": ""
+    },
+    {
+      "id": "r04",
+      "difficulty": "easy",
+      "question": "lambda 表达式适合用在哪，有什么限制？",
+      "expected": [
+        "py_tutorial_controlflow.md"
+      ],
+      "retrieved": [
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_datastructures.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.17412120000517461,
+      "error": ""
+    },
+    {
+      "id": "r05",
+      "difficulty": "easy",
+      "question": "循环里想同时拿到下标和元素，最简洁的写法是什么？",
+      "expected": [
+        "py_tutorial_controlflow.md",
+        "py_tutorial_datastructures.md"
+      ],
+      "retrieved": [
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_datastructures.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.2448051000101259,
+      "error": ""
+    },
+    {
+      "id": "r06",
+      "difficulty": "easy",
+      "question": "往列表末尾添加元素用哪个方法？",
+      "expected": [
+        "py_tutorial_datastructures.md"
+      ],
+      "retrieved": [
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_introduction.md",
+        "py_tutorial_datastructures.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.14931700000306591,
+      "error": ""
+    },
+    {
+      "id": "r07",
+      "difficulty": "easy",
+      "question": "元组和列表有什么区别？元组能修改吗？",
+      "expected": [
+        "py_tutorial_datastructures.md"
+      ],
+      "retrieved": [
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_introduction.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.16415640000195708,
+      "error": ""
+    },
+    {
+      "id": "r08",
+      "difficulty": "easy",
+      "question": "字典怎么遍历所有的键值对？",
+      "expected": [
+        "py_tutorial_datastructures.md"
+      ],
+      "retrieved": [
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.16556920000584796,
+      "error": ""
+    },
+    {
+      "id": "r09",
+      "difficulty": "easy",
+      "question": "想从列表里按值或按下标删除元素，分别怎么做？",
+      "expected": [
+        "py_tutorial_datastructures.md"
+      ],
+      "retrieved": [
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_stdlib2.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.15940290001162793,
+      "error": ""
+    },
+    {
+      "id": "r10",
+      "difficulty": "easy",
+      "question": "集合这种数据类型主要用来解决什么问题？",
+      "expected": [
+        "py_tutorial_datastructures.md"
+      ],
+      "retrieved": [
+        "py_tutorial_datastructures.md",
+        "py_tutorial_stdlib2.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.1958978000038769,
+      "error": ""
+    },
+    {
+      "id": "r11",
+      "difficulty": "easy",
+      "question": "Python 导入模块时，查找文件的路径顺序是怎样的？",
+      "expected": [
+        "py_tutorial_modules.md"
+      ],
+      "retrieved": [
+        "py_tutorial_modules.md",
+        "py_tutorial_modules.md",
+        "py_tutorial_modules.md",
+        "py_tutorial_modules.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.14862100000027567,
+      "error": ""
+    },
+    {
+      "id": "r12",
+      "difficulty": "easy",
+      "question": "包目录里的 __init__.py 是干什么用的？",
+      "expected": [
+        "py_tutorial_modules.md"
+      ],
+      "retrieved": [
+        "py_tutorial_modules.md",
+        "py_tutorial_modules.md",
+        "py_tutorial_venv.md",
+        "py_tutorial_modules.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.15452469998854212,
+      "error": ""
+    },
+    {
+      "id": "r13",
+      "difficulty": "easy",
+      "question": "dir() 函数能帮我们做什么？",
+      "expected": [
+        "py_tutorial_modules.md"
+      ],
+      "retrieved": [
+        "py_tutorial_modules.md",
+        "py_tutorial_modules.md",
+        "py_tutorial_modules.md",
+        "py_tutorial_stdlib.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.14553029999660794,
+      "error": ""
+    },
+    {
+      "id": "r14",
+      "difficulty": "easy",
+      "question": "捕获异常后，怎么保证文件等资源一定被释放？",
+      "expected": [
+        "py_tutorial_errors.md"
+      ],
+      "retrieved": [
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md"
+      ],
+      "rank": 2,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.1687860000092769,
+      "error": ""
+    },
+    {
+      "id": "r15",
+      "difficulty": "easy",
+      "question": "怎样抛出一个自定义的异常？",
+      "expected": [
+        "py_tutorial_errors.md"
+      ],
+      "retrieved": [
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.170781499997247,
+      "error": ""
+    },
+    {
+      "id": "r16",
+      "difficulty": "easy",
+      "question": "try、except、else、finally 四者的执行顺序是怎样的？",
+      "expected": [
+        "py_tutorial_errors.md"
+      ],
+      "retrieved": [
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.16986850000103004,
+      "error": ""
+    },
+    {
+      "id": "r17",
+      "difficulty": "easy",
+      "question": "语法错误和运行时异常有什么区别？",
+      "expected": [
+        "py_tutorial_errors.md"
+      ],
+      "retrieved": [
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_modules.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.17878610000479966,
+      "error": ""
+    },
+    {
+      "id": "r18",
+      "difficulty": "easy",
+      "question": "类的方法里第一个参数 self 到底代表什么？",
+      "expected": [
+        "py_tutorial_classes.md"
+      ],
+      "retrieved": [
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.16875329999311361,
+      "error": ""
+    },
+    {
+      "id": "r19",
+      "difficulty": "easy",
+      "question": "子类如何调用父类的初始化方法？",
+      "expected": [
+        "py_tutorial_classes.md"
+      ],
+      "retrieved": [
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.18732160000945441,
+      "error": ""
+    },
+    {
+      "id": "r20",
+      "difficulty": "easy",
+      "question": "生成器和普通函数有什么区别，靠什么关键字实现？",
+      "expected": [
+        "py_tutorial_classes.md"
+      ],
+      "retrieved": [
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.18447359999117907,
+      "error": ""
+    },
+    {
+      "id": "r21",
+      "difficulty": "easy",
+      "question": "类变量和实例变量有什么区别？",
+      "expected": [
+        "py_tutorial_classes.md"
+      ],
+      "retrieved": [
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.1520442000037292,
+      "error": ""
+    },
+    {
+      "id": "r22",
+      "difficulty": "easy",
+      "question": "怎么把一段文本写进文件，需要注意什么？",
+      "expected": [
+        "py_tutorial_inputoutput.md"
+      ],
+      "retrieved": [
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_inputoutput.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.1850447000033455,
+      "error": ""
+    },
+    {
+      "id": "r23",
+      "difficulty": "easy",
+      "question": "用 f-string 把浮点数格式化成保留两位小数怎么写？",
+      "expected": [
+        "py_tutorial_inputoutput.md"
+      ],
+      "retrieved": [
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_inputoutput.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.19367059999785852,
+      "error": ""
+    },
+    {
+      "id": "r24",
+      "difficulty": "easy",
+      "question": "怎么把一个字典保存成 json 文件？",
+      "expected": [
+        "py_tutorial_inputoutput.md"
+      ],
+      "retrieved": [
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_inputoutput.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.24653970000508707,
+      "error": ""
+    },
+    {
+      "id": "r25",
+      "difficulty": "easy",
+      "question": "想遍历某个目录下所有文件，可以用标准库里哪些方式？",
+      "expected": [
+        "py_tutorial_stdlib.md"
+      ],
+      "retrieved": [
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_stdlib.md",
+        "py_tutorial_stdlib2.md",
+        "py_tutorial_stdlib.md"
+      ],
+      "rank": 2,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.16072030000214,
+      "error": ""
+    },
+    {
+      "id": "r26",
+      "difficulty": "easy",
+      "question": "如何用正则从字符串中提取出所有数字？",
+      "expected": [
+        "py_tutorial_stdlib.md"
+      ],
+      "retrieved": [
+        "py_tutorial_stdlib.md",
+        "py_tutorial_introduction.md",
+        "py_tutorial_stdlib.md",
+        "py_tutorial_stdlib2.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.1399569000059273,
+      "error": ""
+    },
+    {
+      "id": "r27",
+      "difficulty": "easy",
+      "question": "生成随机数或者从序列里随机取一个元素怎么做？",
+      "expected": [
+        "py_tutorial_stdlib.md"
+      ],
+      "retrieved": [
+        "py_tutorial_stdlib.md",
+        "py_tutorial_stdlib.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_datastructures.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.15412769999238662,
+      "error": ""
+    },
+    {
+      "id": "r28",
+      "difficulty": "easy",
+      "question": "程序里怎么用 logging 模块记录日志，而不是到处 print？",
+      "expected": [
+        "py_tutorial_stdlib2.md"
+      ],
+      "retrieved": [
+        "py_tutorial_stdlib2.md",
+        "py_tutorial_stdlib2.md",
+        "py_tutorial_stdlib2.md",
+        "py_tutorial_modules.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.17569849999563303,
+      "error": ""
+    },
+    {
+      "id": "r29",
+      "difficulty": "easy",
+      "question": "repr() 和 str() 的区别是什么？",
+      "expected": [
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_stdlib2.md"
+      ],
+      "retrieved": [
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_introduction.md",
+        "py_tutorial_stdlib2.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.1700865999882808,
+      "error": ""
+    },
+    {
+      "id": "r30",
+      "difficulty": "easy",
+      "question": "怎样创建虚拟环境，创建后怎么激活？",
+      "expected": [
+        "py_tutorial_venv.md"
+      ],
+      "retrieved": [
+        "py_tutorial_venv.md",
+        "py_tutorial_venv.md",
+        "py_tutorial_venv.md",
+        "py_tutorial_venv.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.17867459999979474,
+      "error": ""
+    },
+    {
+      "id": "r31",
+      "difficulty": "easy",
+      "question": "项目依赖怎么导出成一份可复现的清单？",
+      "expected": [
+        "py_tutorial_venv.md"
+      ],
+      "retrieved": [
+        "py_tutorial_venv.md",
+        "py_tutorial_venv.md",
+        "py_tutorial_modules.md",
+        "py_tutorial_stdlib2.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.17640479998954106,
+      "error": ""
+    },
+    {
+      "id": "r32",
+      "difficulty": "easy",
+      "question": "Python 除了 Web 开发还能用在哪些领域？",
+      "expected": [
+        "py_tutorial_introduction.md",
+        "python_basics.md"
+      ],
+      "retrieved": [
+        "python_basics.md",
+        "py_tutorial_stdlib.md",
+        "py_tutorial_stdlib.md",
+        "py_tutorial_datastructures.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 0,
+      "phrase": "",
+      "latency": 0.13830819999566302,
+      "error": ""
+    },
+    {
+      "id": "h01",
+      "difficulty": "hard",
+      "question": "循环跑完了我想执行一段收尾代码，但如果中途被提前打断，这段就不该执行。",
+      "expected": [
+        "py_tutorial_controlflow.md"
+      ],
+      "retrieved": [
+        "py_tutorial_controlflow.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "else 子句",
+      "latency": 0.1771937000012258,
+      "error": ""
+    },
+    {
+      "id": "h02",
+      "difficulty": "hard",
+      "question": "调用函数时，我想强制某些参数必须写成 名字=值 的形式，不允许按位置传。",
+      "expected": [
+        "py_tutorial_controlflow.md"
+      ],
+      "retrieved": [
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "仅限关键字参数",
+      "latency": 0.23824269999749959,
+      "error": ""
+    },
+    {
+      "id": "h03",
+      "difficulty": "hard",
+      "question": "函数定义时参数和返回值后面写的那串类型说明，运行时会真的检查吗？",
+      "expected": [
+        "py_tutorial_controlflow.md"
+      ],
+      "retrieved": [
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "函数注解",
+      "latency": 0.14545700000599027,
+      "error": ""
+    },
+    {
+      "id": "h04",
+      "difficulty": "hard",
+      "question": "手上有一个列表，想把它里面的元素分别当成多个参数传给函数。",
+      "expected": [
+        "py_tutorial_controlflow.md"
+      ],
+      "retrieved": [
+        "py_tutorial_controlflow.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "解包实参列表",
+      "latency": 0.2391327000077581,
+      "error": ""
+    },
+    {
+      "id": "h05",
+      "difficulty": "hard",
+      "question": "类里以双下划线开头的属性，从类外面还拿得到吗？它到底被怎么处理了？",
+      "expected": [
+        "py_tutorial_classes.md"
+      ],
+      "retrieved": [
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "名称改写",
+      "latency": 0.1429511000023922,
+      "error": ""
+    },
+    {
+      "id": "h06",
+      "difficulty": "hard",
+      "question": "自己写的类想支持 for 循环遍历，需要实现哪两个方法？",
+      "expected": [
+        "py_tutorial_classes.md"
+      ],
+      "retrieved": [
+        "py_tutorial_classes.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "__iter__",
+      "latency": 0.17203729999891948,
+      "error": ""
+    },
+    {
+      "id": "h07",
+      "difficulty": "hard",
+      "question": "生成器函数在 yield 处暂停后，下次继续执行时之前的局部变量还在吗？",
+      "expected": [
+        "py_tutorial_classes.md"
+      ],
+      "retrieved": [
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_modules.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "生成器",
+      "latency": 0.16148270000121556,
+      "error": ""
+    },
+    {
+      "id": "h08",
+      "difficulty": "hard",
+      "question": "一个类同时继承好几个父类时，同名方法到底先找谁？这个顺序有专门的名字吗？",
+      "expected": [
+        "py_tutorial_classes.md"
+      ],
+      "retrieved": [
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_classes.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "方法解析顺序",
+      "latency": 0.1735105000116164,
+      "error": ""
+    },
+    {
+      "id": "h09",
+      "difficulty": "hard",
+      "question": "列表排序时我想按字符串长度排，而不是按字母顺序，规则怎么指定？",
+      "expected": [
+        "py_tutorial_controlflow.md",
+        "py_tutorial_datastructures.md"
+      ],
+      "retrieved": [
+        "py_tutorial_controlflow.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_introduction.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "排序键函数",
+      "latency": 0.16576760000316426,
+      "error": ""
+    },
+    {
+      "id": "h10",
+      "difficulty": "hard",
+      "question": "想把两个列表按位置配成 键→值 的关系，用一行表达式生成字典。",
+      "expected": [
+        "py_tutorial_datastructures.md"
+      ],
+      "retrieved": [
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_classes.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "字典推导",
+      "latency": 0.21793260000413284,
+      "error": ""
+    },
+    {
+      "id": "h11",
+      "difficulty": "hard",
+      "question": "两个列表想按位置一一配对、同时遍历，标准写法是什么？长度不一样会怎样？",
+      "expected": [
+        "py_tutorial_datastructures.md"
+      ],
+      "retrieved": [
+        "py_tutorial_datastructures.md",
+        "py_tutorial_datastructures.md",
+        "py_tutorial_controlflow.md",
+        "py_tutorial_classes.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "zip()",
+      "latency": 0.16005700000096112,
+      "error": ""
+    },
+    {
+      "id": "h12",
+      "difficulty": "hard",
+      "question": "程序出错时我想留一份记录，但文件无论如何都必须关掉，用什么写法保证？",
+      "expected": [
+        "py_tutorial_errors.md"
+      ],
+      "retrieved": [
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_inputoutput.md"
+      ],
+      "rank": 2,
+      "chunk_rank": 2,
+      "phrase": "finally 子句",
+      "latency": 0.17135340000095312,
+      "error": ""
+    },
+    {
+      "id": "h13",
+      "difficulty": "hard",
+      "question": "把底层异常包装成自己的异常再抛出，怎么保留原始异常的信息？",
+      "expected": [
+        "py_tutorial_errors.md"
+      ],
+      "retrieved": [
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 2,
+      "phrase": "from exc",
+      "latency": 0.18066800000087824,
+      "error": ""
+    },
+    {
+      "id": "h14",
+      "difficulty": "hard",
+      "question": "自定义异常想携带额外字段，比如错误码，在 except 里怎么取出来？",
+      "expected": [
+        "py_tutorial_errors.md"
+      ],
+      "retrieved": [
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md",
+        "py_tutorial_errors.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 3,
+      "phrase": "用户自定义异常",
+      "latency": 0.155364100006409,
+      "error": ""
+    },
+    {
+      "id": "h15",
+      "difficulty": "hard",
+      "question": "文件很大，不想一次性全读进内存，怎么一行一行处理？",
+      "expected": [
+        "py_tutorial_inputoutput.md"
+      ],
+      "retrieved": [
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_inputoutput.md",
+        "py_tutorial_classes.md",
+        "py_tutorial_errors.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "readline()",
+      "latency": 0.17522930000268389,
+      "error": ""
+    },
+    {
+      "id": "h16",
+      "difficulty": "hard",
+      "question": "想临时测量一小段代码跑了多久，标准库里有什么现成工具？",
+      "expected": [
+        "py_tutorial_stdlib.md"
+      ],
+      "retrieved": [
+        "py_tutorial_stdlib.md",
+        "py_tutorial_stdlib.md",
+        "py_tutorial_stdlib2.md",
+        "py_tutorial_modules.md"
+      ],
+      "rank": 1,
+      "chunk_rank": 1,
+      "phrase": "timeit",
+      "latency": 0.16435829999682028,
+      "error": ""
+    }
+  ],
+  "tools": [
+    {
+      "id": "t01",
+      "difficulty": "easy",
+      "question": "当前项目用的 Python 是什么版本？",
+      "expected": [
+        "get_python_environment"
+      ],
+      "called": [
+        "get_python_environment"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "当前项目使用的 Python 版本是 **3.12.7**。",
+      "tokens": 2170.0,
+      "latency": 1.0592205999952664,
+      "error": ""
+    },
+    {
+      "id": "t02",
+      "difficulty": "easy",
+      "question": "看一下 src 目录下都有哪些文件。",
+      "expected": [
+        "list_project_structure"
+      ],
+      "called": [
+        "list_project_structure"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "在 `src` 目录下，有一个名为 `project` 的子目录，其中包含以下文件：\n\n- `__init__.py`\n- `agent.py`\n- `chat_qwen.py`\n- `tools.py`\n- `workflow.py`\n\n共 5 个 Python 文件。需要查看某个文件的具体内容吗？",
+      "tokens": 2267.6666666666665,
+      "latency": 1.6405641999978495,
+      "error": ""
+    },
+    {
+      "id": "t03",
+      "difficulty": "easy",
+      "question": "MemorySaver 是在哪个文件里被创建的？给我行号。",
+      "expected": [
+        "search_code"
+      ],
+      "called": [
+        "search_code"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "`MemorySaver` 是在 `src/project/workflow.py` 文件中被创建的，具体行号是 **88**。\n\n相关代码如下：\n```python\nsrc/project/workflow.py:88: memory = MemorySaver()\n```",
+      "tokens": 3104.0,
+      "latency": 2.6091244000029596,
+      "error": ""
+    },
+    {
+      "id": "t04",
+      "difficulty": "easy",
+      "question": "把 pyproject.toml 读出来给我看看依赖。",
+      "expected": [
+        "read_file"
+      ],
+      "called": [
+        "read_file"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "这是 `pyproject.toml` 中的依赖配置：\n\n**核心依赖：**\n- `chromadb>=1.5.9`\n- `dashscope>=2.1.0`\n- `langchain>=1.5.0`\n- `langchain-chroma>=1.1.0`\n- `langchain-community>=0.4.2`\n- `langchain-openai>=1.8.0`\n- `langchain-text-splitters>=1.1.3`\n- `pypdf>=7.1.0`\n- `python-dotenv>=1.2.4`\n\n**构建系统：**\n- 使用 `uv_build>=0.13.8,<0.14.0` 作为构建后端。\n\n这个项目看起来是一个基于 LangChain 和 ChromaDB 的应用，可能涉及向量数据库、PDF 处理以及调用外部 AI 服务（DashScope/OpenAI）。",
+      "tokens": 2770.3333333333335,
+      "latency": 3.0361502999973404,
+      "error": ""
+    },
+    {
+      "id": "t05",
+      "difficulty": "easy",
+      "question": "这个项目里有没有调用 invoke_devmate 的地方？都在哪？",
+      "expected": [
+        "search_code"
+      ],
+      "called": [
+        "search_code"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "在这个项目中，`invoke_devmate` 函数主要在以下位置被调用或引用：\n\n1.  **`main.py`**\n    *   **第 6 行**：从 `src.project.workflow` 模块导入了该函数。\n    *   **第 46 行**：实际调用了该函数（带 `question` 和 `thread_id` 参数）。\n\n2.  **`test_workflow.py`**\n    *   **第 4 行**：从 `src.project.workflow` 模块导入了该函数。\n    *   **第 13 行**：在测试用例中调用了该函数。\n\n3.  **`src/project/agent.py`**\n    *   **第 19 行**：从 `src.project.workflow` 模块导入了该函数。\n    *   **第 37 行**：将其作为字符串引用（可能用于配置或导出列表）。\n\n此外，该函数的定义位于 **`src/project/workflow.py`** 的第 97 行。",
+      "tokens": 2903.3333333333335,
+      "latency": 4.016068100002788,
+      "error": ""
+    },
+    {
+      "id": "t06",
+      "difficulty": "easy",
+      "question": "rag 这个包下面一共有几个模块？分别是什么？",
+      "expected": [
+        "list_project_structure"
+      ],
+      "called": [
+        "list_project_structure"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "在 `rag` 包下，一共有 **6 个模块**（不包括 `__init__.py`），它们分别是：\n\n1. `document_loader.py`\n2. `embedding.py`\n3. `rag_chain.py`\n4. `retrieval.py`\n5. `text_splitter.py`\n6. `vector_store.py`",
+      "tokens": 2306.0,
+      "latency": 1.7130014333282209,
+      "error": ""
+    },
+    {
+      "id": "t07",
+      "difficulty": "easy",
+      "question": "把 workflow.py 从头到尾读一遍，重点看节点是怎么连的。",
+      "expected": [
+        "read_file"
+      ],
+      "called": [
+        "read_file",
+        "list_project_structure",
+        "read_file"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "`src/project/workflow.py` 共 111 行，已完整读完。下面重点梳理**节点是怎么连的**：\n\n---\n\n### 整体结构\n\n这是一个基于 **LangGraph `StateGraph`** 构建的工作流，核心只有 **两个节点**：\n\n1. **`llm_node`** —— 调用 Qwen 模型\n2. **`tools`** —— 执行工具（通过 LangGraph 内置的 `ToolNode`）\n\n---\n\n### 节点连接关系\n\n```\nSTART → llm_node\n               ↓\n        tools_condition (条件判断)\n         ↙              ↘\n    需要调用工具？      不需要调用工具\n         ↓                  ↓\n       tools            （直接结束）\n         ↓\n     llm_node ←───────────┘\n```\n\n具体连线如下：\n\n| 步骤 | 代码 | 含义 |\n|------|------|------|\n| ① | `builder.add_edge(START, \"llm_node\")` | 工作流从入口直接跳到 LLM 节点 |\n| ② | `builder.add_conditional_edges(\"llm_node\", tools_condition)` | LLM 输出后，由 `tools_condition` 判断是否需要调用工具 |\n| ③ | `builder.add_edge(\"tools\", \"llm_node\")` | 工具执行完毕后，回到 LLM 节点继续处理 |\n\n---\n\n### 执行流程详解\n\n1. **用户输入** → 进入 `llm_node`\n2. **`llm_node`** 将系统提示词 + 历史消息发给 Qwen，拿到回复\n3. **`tools_condition`** 检查回复中是否包含工具调用意图：\n   - **有工具调用** → 跳转到 `tools` 节点执行工具\n   - **无工具调用** → 工作流结束，返回 LLM 的最终回答\n4. **`tools` 节点** 执行完工具后，自动跳回 `llm_node`\n5. **循环回到第 2 步**，LLM 根据工具结果继续生成回答\n6. 直到 LLM 不再请求工具，工作流终止\n\n---\n\n### 关键设计点\n\n- **记忆机制**：使用 `MemorySaver` 按 `thread_id` 保存会话状态，实现多轮对话记忆\n- **系统提示词不累积**：每次只在当前请求中拼接 `SYSTEM_PROMPT`，避免历史消息中重复写入导致膨胀\n- **容错处理**：LLM 调用失败时捕获异常，返回错误信息而不是崩溃\n- **思考模式可配置**：通过环境变量 `QWEN_ENABLE_THINKING` 控制是否开启模型的 reasoning 能力\n\n这就是整个 workflow 的节点连接和执行逻辑。",
+      "tokens": 8546.333333333334,
+      "latency": 9.264504233336387,
+      "error": ""
+    },
+    {
+      "id": "t08",
+      "difficulty": "easy",
+      "question": "项目里哪个文件定义了 search_code 这个工具？",
+      "expected": [
+        "search_code"
+      ],
+      "called": [
+        "search_code"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "`search_code` 是作为系统内置工具提供的，其定义并没有包含在项目的源代码文件中。\n\n从搜索结果来看，项目中提到的 `search_code` 主要出现在以下地方：\n1. **README.md**：作为工具列表的一部分进行介绍。\n2. **评测说明.md**：作为测试用例的执行步骤被提及。\n3. **reports/eval-*.md**：作为评估报告中的执行记录。\n\n因此，它不是由项目内的某个 Python 文件定义的，而是当前运行环境（DevMate）预置的工具之一。如果你需要查看它的实现逻辑或参数定义，建议查阅相关的技术文档或通过知识库检索。",
+      "tokens": 3159.3333333333335,
+      "latency": 2.7999440666656787,
+      "error": ""
+    },
+    {
+      "id": "t09",
+      "difficulty": "easy",
+      "question": "现在这个项目跑在什么操作系统上？",
+      "expected": [
+        "get_python_environment"
+      ],
+      "called": [
+        "get_python_environment"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "当前项目运行在 **Windows 11** 操作系统上。",
+      "tokens": 2169.0,
+      "latency": 1.0324008999984169,
+      "error": ""
+    },
+    {
+      "id": "t10",
+      "difficulty": "easy",
+      "question": "1+1 等于几？",
+      "expected": [],
+      "called": [],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "1 + 1 等于 2。",
+      "tokens": 1038.6666666666667,
+      "latency": 0.5008727666718187,
+      "error": ""
+    },
+    {
+      "id": "t11",
+      "difficulty": "easy",
+      "question": "你好，简单介绍一下你自己。",
+      "expected": [],
+      "called": [],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "你好！我是 **DevMate**，一个面向开发学习与软件开发场景的智能技术助手。\n\n我的主要职责是协助你高效地进行代码探索、技术知识查询和项目分析。我可以利用以下能力为你提供帮助：\n\n1.  **环境感知**：查询当前的 Python 版本、操作系统及项目目录结构。\n2.  **知识库检索**：基于本地技术文档（Chroma 向量库），回答 Python 等技术相关的理论问题。\n3.  **代码导航与分析**：\n    *   查看项目的目录树状结构。\n    *   在代码中按关键字搜索（类似 grep），快速定位函数、类或变量。\n    *   读取具体文件内容，辅助理解代码逻辑。\n\n无论是学习新技术、排查代码问题，还是梳理项目架构，我都可以为你提供支持。请问今天有什么我可以帮你的吗？",
+      "tokens": 1193.0,
+      "latency": 2.245542466659875,
+      "error": ""
+    },
+    {
+      "id": "t12",
+      "difficulty": "easy",
+      "question": "data/documents 目录下现在有哪些语料文件？",
+      "expected": [
+        "list_project_structure"
+      ],
+      "called": [
+        "list_project_structure"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "`data/documents` 目录下目前包含以下 11 个语料文件：\n\n- `py_tutorial_classes.md`\n- `py_tutorial_controlflow.md`\n- `py_tutorial_datastructures.md`\n- `py_tutorial_errors.md`\n- `py_tutorial_inputoutput.md`\n- `py_tutorial_introduction.md`\n- `py_tutorial_modules.md`\n- `py_tutorial_stdlib.md`\n- `py_tutorial_stdlib2.md`\n- `py_tutorial_venv.md`\n- `python_basics.md`",
+      "tokens": 2416.0,
+      "latency": 2.113829966663616,
+      "error": ""
+    },
+    {
+      "id": "t13",
+      "difficulty": "hard",
+      "question": "pyproject.toml 里声明的 Python 版本要求是多少？",
+      "expected": [
+        "read_file"
+      ],
+      "called": [
+        "read_file"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "`pyproject.toml` 中声明的 Python 版本要求是 **>=3.12**（即需要 Python 3.12 或更高版本）。",
+      "tokens": 2600.3333333333335,
+      "latency": 1.5772867000002104,
+      "error": ""
+    },
+    {
+      "id": "t14",
+      "difficulty": "hard",
+      "question": "项目里有没有用到 pydantic 这个库？",
+      "expected": [
+        "search_code"
+      ],
+      "called": [
+        "search_code"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "根据代码搜索结果，项目中没有使用 `pydantic` 这个库。",
+      "tokens": 2377.0,
+      "latency": 2.457008166665522,
+      "error": ""
+    },
+    {
+      "id": "t15",
+      "difficulty": "hard",
+      "question": "Python 里的闭包到底是什么？给我讲讲。",
+      "expected": [
+        "search_knowledge_base"
+      ],
+      "called": [
+        "search_knowledge_base"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "Python 中的**闭包（Closure）**是一种特殊的函数对象，它不仅能执行自己的代码逻辑，还能“记住”并访问定义它时所在的词法作用域中的变量。\n\n简单来说，如果一个函数内部定义了另一个函数，且这个内部函数引用了外部函数的变量，那么当外部函数返回这个内部函数时，就形成了一个闭包。\n\n### 1. 核心特征\n*   **嵌套结构**：必须存在一个函数嵌套在另一个函数内部。\n*   **引用外部变量**：内部函数使用了外部函数的局部变量。\n*   **返回内部函数**：外部函数将内部函数作为返回值返回。\n\n### 2. 直观示例\n假设我们要生成一组计数器，每个计数器的初始值不同：\n\n```python\ndef make_counter(start):\n    # 外部函数的局部变量\n    count = [start] \n\n    def counter():\n        # 内部函数引用了外部函数的变量 count\n        count[0] += 1\n        return count[0]\n    \n    # 返回内部函数，形成闭包\n    return counter\n\n# 创建两个独立的计数器\ncounter1 = make_counter(10)\ncounter2 = make_counter(100)\n\nprint(counter1())  # 输出: 11\nprint(counter1())  # 输出: 12\nprint(counter2())  # 输出: 101\n```\n\n在这个例子中，`counter` 函数就是一个闭包。即使 `make_counter` 已经执行完毕，`counter` 依然能“记住” `count` 变量的状态。\n\n### 3. 为什么需要闭包？\n*   **数据隐藏与封装**：你可以把变量藏在闭包里，不让外界直接修改，只能通过特定的函数接口来操作。\n*   **装饰器（Decorators）**：Python 的装饰器本质上就是闭包的应用。\n*   **回调函数**：在异步编程或事件处理中，闭包可以携带上下文信息。\n\n### 4. 注意事项：`nonlocal` 关键字\n在 Python 3 之前，如果想在内部函数中修改外部函数的变量，比较麻烦。现在可以使用 `nonlocal` 关键字明确声明要修改的是外层作用域的变量：\n\n```python\ndef outer():\n    x = 10\n    def inner():\n        nonlocal x  # 告诉 Python x 不是新的局部变量，而是外层的 x\n        x += 5\n        return x\n    return inner()\n\nprint(outer())  # 输出: 15\n```\n\n如果没有 `nonlocal`，你在内部函数对 `x` 赋值会创建一个全新的局部变量，而不会改变外层的 `x`。\n\n如果你想知道更多关于闭包在实际项目中的应用，或者想了解如何调试闭包的作用域问题，随时告诉我！",
+      "tokens": 3757.3333333333335,
+      "latency": 8.015161166670927,
+      "error": ""
+    },
+    {
+      "id": "t16",
+      "difficulty": "hard",
+      "question": "项目代码里出现过“闭包”这个词吗？在哪？",
+      "expected": [
+        "search_code"
+      ],
+      "called": [
+        "search_code"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "是的，项目代码中出现过“闭包”这个词，具体位置如下：\n\n1. **文件路径**：`评测说明.md`  \n   **行号**：30  \n   **内容片段**：`| 工具·边界与迷惑 | 15 | 同词不同义、只差几个字、或需要组合多个工具才能答 | \"闭包是什么\"（查知识库）vs \"项目里出现过闭包吗\"（搜代码）；\"pyproject 里要求的 Python 版本\"（读文件）vs \"当前 Python 版本\"（查环境） |`\n\n2. **文件路径**：`data/documents/py_tutorial_classes.md`  \n   **行号**：33  \n   **内容片段**：`那些外层闭包函数的作用域，包含“非局部、非全局”的名称，从最靠内层的那个作用域开始，逐层向外搜索。`",
+      "tokens": 2914.0,
+      "latency": 3.594403966664686,
+      "error": ""
+    },
+    {
+      "id": "t17",
+      "difficulty": "hard",
+      "question": "README 里写的首次建库命令是哪一条？",
+      "expected": [
+        "read_file"
+      ],
+      "called": [
+        "list_project_structure",
+        "read_file"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "README 里写的首次建库命令是：\n\n```powershell\npython build_knowledge_base.py   # 读文档 → 切分 → 向量化 → 写入 Chroma，并做一次检索自检\n```",
+      "tokens": 6619.666666666667,
+      "latency": 2.238352866663869,
+      "error": ""
+    },
+    {
+      "id": "t18",
+      "difficulty": "hard",
+      "question": "src/project 下面一共有几个 .py 文件？",
+      "expected": [
+        "list_project_structure"
+      ],
+      "called": [
+        "list_project_structure"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "在 `src/project` 目录下共有 **5** 个 `.py` 文件，分别是：\n\n1. `__init__.py`\n2. `agent.py`\n3. `chat_qwen.py`\n4. `tools.py`\n5. `workflow.py`",
+      "tokens": 2278.0,
+      "latency": 1.5507923000016792,
+      "error": ""
+    },
+    {
+      "id": "t19",
+      "difficulty": "hard",
+      "question": "workflow.py 里的 llm_node 是怎么处理异常和超时的？",
+      "expected": [
+        "read_file",
+        "search_code"
+      ],
+      "called": [
+        "search_code",
+        "read_file"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "在 `src/project/workflow.py` 中，`llm_node` 处理异常和超时的方式如下：\n\n1. **超时设置**：\n   在初始化 LLM 实例时（第 38 行），通过参数 `timeout=60` 设置了请求超时时间为 60 秒。如果模型调用超过这个时间，底层库会抛出超时异常。\n\n2. **异常捕获与处理**：\n   在 `llm_node` 函数内部（第 56-60 行），使用 `try-except` 语句包裹了 `llm.invoke(model_messages)` 的调用逻辑。\n   *   **捕获范围**：它捕获了所有可能发生的 `Exception`（包括网络错误、API 报错、超时等）。\n   *   **处理方式**：当发生异常时，不会让工作流崩溃，而是构造一个包含错误信息的 `AIMessage`（例如 `\"模型调用失败：<具体错误信息>\"`）作为响应返回。\n\n这种设计确保了即使模型服务出现波动或超时，整个工作流依然能保持运行并向用户反馈具体的错误原因。",
+      "tokens": 6581.0,
+      "latency": 4.392950199995539,
+      "error": ""
+    },
+    {
+      "id": "t20",
+      "difficulty": "hard",
+      "question": "项目里哪些文件 import 了 langchain_openai？",
+      "expected": [
+        "search_code"
+      ],
+      "called": [
+        "search_code"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "在项目中，以下文件导入了 `langchain_openai`：\n\n1. `langgraph_demo.py`\n2. `rag/embedding.py`\n3. `rag/rag_chain.py`\n4. `scripts/evaluate.py`\n5. `upload/main.py`\n6. `src/project/chat_qwen.py`\n7. `src/project/workflow.py`\n\n此外，一些日志和报告文件（如 `reports/eval-*.json` 和 `日志/*.txt`）中也包含了对该库的引用记录。",
+      "tokens": 2631.3333333333335,
+      "latency": 3.050089199998183,
+      "error": ""
+    },
+    {
+      "id": "t21",
+      "difficulty": "hard",
+      "question": "现在几点了？",
+      "expected": [],
+      "called": [],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "我无法直接获取您本地的实时时间。建议您查看设备上的时钟或系统设置以获取准确的时间。",
+      "tokens": 1045.6666666666667,
+      "latency": 0.6993659333335623,
+      "error": ""
+    },
+    {
+      "id": "t22",
+      "difficulty": "hard",
+      "question": "帮我把 chunk_size 改成 800 然后重建向量库。",
+      "expected": [],
+      "called": [
+        "search_code"
+      ],
+      "passed": false,
+      "pass_count": 0,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "我无法执行修改代码或重建向量库的操作，因为当前所有工具均为只读。\n\n不过，我可以帮你定位 `chunk_size` 的配置位置并提供修改建议：\n\n1. **主要配置位置**：\n   - `rag/vector_store.py` 第 24 行定义了默认值 `chunk_size: int = 500`\n   - `rag/text_splitter.py` 第 9 行定义了函数参数默认值 `chunk_size=200`\n\n2. **修改建议**：\n   - 如果你希望将 `chunk_size` 改为 800，需要修改上述文件中的默认值\n   - 修改后需要重新运行向量库构建流程\n\n3. **注意事项**：\n   - 根据项目文档，`chunk_size` 的调整会影响检索效果\n   - 较大的 `chunk_size` 可能提高单次检索的信息量，但可能降低精确度\n\n你需要我读取这些文件的具体内容以便提供更详细的修改指导吗？",
+      "tokens": 4262.333333333333,
+      "latency": 2.978492800000822,
+      "error": ""
+    },
+    {
+      "id": "t23",
+      "difficulty": "hard",
+      "question": "reports 目录下现在有几份评测报告？",
+      "expected": [
+        "list_project_structure"
+      ],
+      "called": [
+        "list_project_structure"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "reports 目录下目前共有 **13** 份文件。\n\n其中包含：\n- 1 份消融实验报告 (`ablation.md`)\n- 9 份评测报告 Markdown 文件 (`.md`)\n- 3 份评测报告 JSON 文件 (`.json`)",
+      "tokens": 2544.6666666666665,
+      "latency": 2.1529488666613665,
+      "error": ""
+    },
+    {
+      "id": "t24",
+      "difficulty": "hard",
+      "question": "evaluate.py 支持哪几个命令行参数？",
+      "expected": [
+        "read_file"
+      ],
+      "called": [
+        "search_code",
+        "list_project_structure",
+        "read_file",
+        "read_file",
+        "search_code"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "根据 `scripts/evaluate.py` 中的 `argparse` 定义，该脚本支持以下 **4 个**命令行参数：\n\n| 参数 | 类型 | 默认值 | 说明 |\n| :--- | :--- | :--- | :--- |\n| `--limit` | `int` | `None` | 只跑前 N 题（常用于调试） |\n| `--skip-tools` | `flag` | `False` | 跳过工具选择评测（完全离线，不花钱） |\n| `--judge` | `flag` | `False` | 启用 LLM 对答案要点进行打分 |\n| `--repeat` | `int` | `1` | 工具选择题每题的重复采样次数，用于衡量稳定性 |\n\n**常见用法示例：**\n*   `python scripts/evaluate.py`：仅做检索评测。\n*   `python scripts/evaluate.py --judge`：额外使用 LLM 给答案要点打分。\n*   `python scripts/evaluate.py --skip-tools`：只做检索评测，不调用模型。\n*   `python scripts/evaluate.py --limit 5`：仅测试前 5 道题。",
+      "tokens": 9798.333333333334,
+      "latency": 5.1919652000021115,
+      "error": ""
+    },
+    {
+      "id": "t25",
+      "difficulty": "hard",
+      "question": "这个项目写单元测试了吗？",
+      "expected": [
+        "search_code"
+      ],
+      "called": [
+        "list_project_structure"
+      ],
+      "passed": false,
+      "pass_count": 1,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": false,
+      "answer": "是的，这个项目写了单元测试。\n\n在项目根目录下有一个名为 `test_workflow.py` 的文件，这通常是用来测试项目中核心工作流（Workflow）逻辑的测试文件。\n\n如果你需要查看具体的测试内容或了解它覆盖了哪些功能，我可以帮你读取这个文件。",
+      "tokens": 10552.333333333334,
+      "latency": 4.734000600006159,
+      "error": ""
+    },
+    {
+      "id": "t26",
+      "difficulty": "hard",
+      "question": "你刚才回答我上一个问题时，用了哪个工具？",
+      "expected": [],
+      "called": [],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "由于这是一个新的对话会话，我无法查看之前的历史记录。\n\n不过，根据我作为 DevMate 助手的工作规则：\n1. 如果上一个问题涉及 **Python 技术知识**（如语法、库的使用），我通常会使用 `search_knowledge_base`。\n2. 如果上一个问题涉及 **项目代码结构或具体实现**（如“这个函数在哪里”、“项目目录是怎样的”），我通常会使用 `list_project_structure` 和 `search_code`。\n3. 如果上一个问题涉及 **运行环境配置**，我会使用 `get_python_environment`。\n\n您可以告诉我您刚才问了什么问题，我可以为您重新解答或说明当时可能使用的工具。",
+      "tokens": 1170.3333333333333,
+      "latency": 2.140608666668413,
+      "error": ""
+    },
+    {
+      "id": "t27",
+      "difficulty": "hard",
+      "question": "把我们前面聊的内容总结一下。",
+      "expected": [],
+      "called": [],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "由于这是一个新的对话会话，我无法获取之前的聊天记录。\n\n请问您希望我总结哪方面的内容？您可以提供以下信息：\n1. **具体的代码或项目问题**（例如：“总结一下我们刚才讨论的 Python 异步编程的问题”）\n2. **特定的技术知识点**（例如：“总结一下关于 Django ORM 优化的要点”）\n3. **或者，如果您希望我查看当前项目的结构或代码并生成一份项目概览**，请告诉我。\n\n您可以直接粘贴之前的对话内容，或者告诉我您想让我关注的项目部分，我将为您进行总结。",
+      "tokens": 1126.0,
+      "latency": 1.7922834333391318,
+      "error": ""
+    },
+    {
+      "id": "t28",
+      "difficulty": "hard",
+      "question": "Python 里 list.sort() 和 sorted() 有什么区别？",
+      "expected": [
+        "search_knowledge_base"
+      ],
+      "called": [
+        "search_knowledge_base"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "在 Python 中，`list.sort()` 和 `sorted()` 都可以对列表进行排序，但它们有以下几个主要区别：\n\n### 1. 返回值不同\n- **`list.sort()`**：是列表的一个方法，它会**原地修改**列表（即直接改变原列表），并且返回 `None`。\n- **`sorted()`**：是一个内置函数，它接收一个可迭代对象作为参数，并返回一个**新的已排序的列表**，而不会修改原始数据。\n\n### 2. 使用范围不同\n- **`list.sort()`**：只能用于列表（list）类型。\n- **`sorted()`**：可以接受任何可迭代对象（如元组、字符串、字典等），并返回一个列表。\n\n### 3. 示例对比\n\n```python\n# 使用 list.sort()\na = [3, 1, 2]\nresult = a.sort()\nprint(a)      # 输出: [1, 2, 3] （原列表被修改）\nprint(result) # 输出: None\n\n# 使用 sorted()\nb = [3, 1, 2]\nnew_b = sorted(b)\nprint(b)      # 输出: [3, 1, 2] （原列表未被修改）\nprint(new_b)  # 输出: [1, 2, 3]\n```\n\n### 4. 共同点\n两者都支持自定义排序规则，可以通过 `key` 和 `reverse` 参数来实现更复杂的排序逻辑。例如：\n```python\nsorted([3, 1, 2], reverse=True)  # 降序排列\n[3, 1, 2].sort(key=lambda x: -x) # 按负值排序实现降序\n```\n\n总结来说，如果你希望保留原列表不变，或者需要对非列表的可迭代对象排序，请使用 `sorted()`；如果可以直接修改原列表且追求性能，可以使用 `list.sort()`。",
+      "tokens": 2988.3333333333335,
+      "latency": 5.40000866666378,
+      "error": ""
+    },
+    {
+      "id": "t29",
+      "difficulty": "hard",
+      "question": "项目里 search_knowledge_base 这个工具最终调用的是哪个函数？",
+      "expected": [
+        "read_file",
+        "search_code"
+      ],
+      "called": [
+        "search_code",
+        "read_file"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "在 `langgraph_demo.py` 中，`search_knowledge_base` 工具最终调用的是 **`search_documents(query, k=2)`** 函数。\n\n具体逻辑如下：\n1. 它首先调用 `search_documents(query, k=2)` 获取检索结果。\n2. 如果结果为空，返回“知识库中没有检索到相关内容”。\n3. 如果结果是字符串，直接返回。\n4. 如果是对象列表（如 LangChain 的 Document 对象），它会提取每个对象的 `page_content` 和 `source` 元数据，格式化后合并返回。",
+      "tokens": 7491.0,
+      "latency": 4.265742266671926,
+      "error": ""
+    },
+    {
+      "id": "t30",
+      "difficulty": "hard",
+      "question": "当前工作目录是哪个路径？",
+      "expected": [
+        "get_python_environment"
+      ],
+      "called": [
+        "get_python_environment"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "当前工作目录是：`D:\\project`",
+      "tokens": 2161.0,
+      "latency": 1.1179037000013825,
+      "error": ""
+    },
+    {
+      "id": "t31",
+      "difficulty": "hard",
+      "question": "这个项目用的向量数据库是什么？",
+      "expected": [
+        "list_project_structure",
+        "read_file",
+        "search_code"
+      ],
+      "called": [
+        "search_knowledge_base",
+        "list_project_structure",
+        "read_file"
+      ],
+      "passed": true,
+      "pass_count": 2,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": false,
+      "answer": "根据项目代码分析，这个项目使用的是 **Chroma** 向量数据库。\n\n具体信息如下：\n- **库名称**：`langchain_chroma`（LangChain 的 Chroma 接口）\n- **存储位置**：默认保存在 `data/chroma_db` 目录\n- **Collection 名称**：默认为 `devmate_documents`\n\n在 `rag/vector_store.py` 文件中，通过 `Chroma.from_documents()` 方法将文本块转换为向量并保存到本地 Chroma 数据库中。",
+      "tokens": 6791.333333333333,
+      "latency": 3.4076634333323454,
+      "error": ""
+    },
+    {
+      "id": "t32",
+      "difficulty": "hard",
+      "question": "如果我把 data/chroma_db 目录删掉，会发生什么？",
+      "expected": [
+        "list_project_structure",
+        "read_file",
+        "search_code"
+      ],
+      "called": [
+        "list_project_structure"
+      ],
+      "passed": true,
+      "pass_count": 3,
+      "rounds": 3,
+      "requested_rounds": 3,
+      "valid": true,
+      "stable": true,
+      "answer": "`data/chroma_db` 目录是 **Chroma 向量数据库**的本地持久化存储位置。如果将其删除，会发生以下情况：\n\n1.  **所有嵌入数据丢失**：该目录下包含 `chroma.sqlite3`（元数据和索引）以及多个 UUID 命名的子文件夹（实际存储文本片段和向量数据）。删除后，之前存入知识库的所有技术文档片段、向量化数据将彻底消失。\n2.  **`search_knowledge_base` 功能失效**：由于依赖此目录进行检索，删除后再次调用搜索工具时，将无法找到任何相关的技术文档片段，返回结果将为空或报错。\n3.  **需要重新初始化**：如果想恢复该功能，通常需要重新运行项目的初始化脚本或导入流程，将技术文档重新向量化并写入新的 `data/chroma_db` 目录。\n\n简而言之，删除它等于**清空了本地的技术文档知识库**。",
+      "tokens": 2791.6666666666665,
+      "latency": 3.838254866665617,
+      "error": ""
+    }
+  ],
+  "answers": [
+    {
+      "id": "r01",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r02",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r03",
+      "score": 1.0,
+      "points": 1
+    },
+    {
+      "id": "r04",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r05",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r06",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r07",
+      "score": 0.5,
+      "points": 2
+    },
+    {
+      "id": "r08",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r09",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r10",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r11",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r12",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r13",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r14",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r15",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r16",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r17",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r18",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r19",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r20",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r21",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r22",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r23",
+      "score": 1.0,
+      "points": 1
+    },
+    {
+      "id": "r24",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r25",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r26",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r27",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r28",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r29",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r30",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r31",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "r32",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "h01",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "h02",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "h03",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "h04",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "h05",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "h06",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "h07",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "h08",
+      "score": 0.5,
+      "points": 2
+    },
+    {
+      "id": "h09",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "h10",
+      "score": 1.0,
+      "points": 1
+    },
+    {
+      "id": "h11",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "h12",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "h13",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "h14",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "h15",
+      "score": 1.0,
+      "points": 2
+    },
+    {
+      "id": "h16",
+      "score": 1.0,
+      "points": 2
+    }
+  ]
+}

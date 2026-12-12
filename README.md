@@ -1,92 +1,309 @@
 # DevMate
 
-面向开发学习与软件开发场景的智能技术助手。
+面向开发学习与软件开发场景的智能技术助手。基于 Qwen + LangChain + LangGraph + RAG 构建，
+不只是"能聊天"，而是能**调用工具**、**检索本地技术文档**、**只读分析当前项目的代码**。
 
-> 当前进度：**第一阶段已完成** —— Python 环境搭建、Qwen 大模型接入、基础问答。
-> 本项目按阶段逐步开发，README 只描述当前真实实现的功能；完整规划见 `项目说明.txt`。
+> **当前进度（截至 2026-12-12）**：Agent 主流程、评测体系、HTTP 接口层、自动化测试均已完成。
+> 已落地：多轮对话 · Python 环境查询 · 本地知识库检索 · 项目结构查看 · 代码关键字搜索 · 文件内容读取 ·
+> AST 符号查找与调用点查询 · FastAPI 接口（SSE 流式 + SQLite 会话）· 84 个离线测试 ·
+> **80 题评测集（48 检索 + 32 工具，含 36 道难样本）+ 片段级指标 + 三次采样稳定性 + 消融实验**。
+> 完整需求与六阶段规划见 `项目说明.txt`，阶段记录见 `过程记录/`，评测方法见 `docs/评测说明.md`。
 
-## 现在能做什么
+## 一、现在能做什么
 
-- 通过阿里云百炼的 OpenAI 兼容接口调用 Qwen（`qwen-plus`）
-- 单次问答、离线配置自检、连续多轮对话
-- API Key 通过 `.env` 管理，不写进代码、不进入仓库
+| 你可能会问 | DevMate 会怎么做 | 用到的能力 |
+|---|---|---|
+| 你好，介绍一下你自己 | 直接回答，不调用任何工具 | Qwen |
+| 当前项目用的 Python 是什么版本？ | 调用环境工具读取真实信息 | `get_python_environment` |
+| Python 中如何定义函数？ | 先检索本地文档，再按来源回答 | RAG + Chroma |
+| 这个项目的目录结构是什么样的？ | 输出带缩进的目录树 | `list_project_structure` |
+| `MemorySaver` 在哪个文件里？ | 全文搜索并返回「文件:行号: 内容」 | `search_code` |
+| 把 `workflow.py` 第 60–80 行读出来 | 按行读取并带行号返回 | `read_file` |
 
-## 开发环境
+关键点：**用哪个工具是模型自己判断的**，不是代码里写死的分支。
+工作流节点为 `llm_node → (条件边) → tools → 回 llm_node`，直到模型不再需要工具才结束。
 
-| 项目 | 版本 / 说明 |
-|---|---|
-| 系统 | Windows 11 |
-| Python | 3.12.7 |
-| 依赖管理 | uv 0.13.8 |
-| 框架 | langchain 1.5.0 / langchain-openai 1.8.0 |
-| 编辑器 | VS Code |
-
-依赖记录在 `pyproject.toml`，精确版本锁定在 `uv.lock`。
-
-## 快速开始
+## 二、快速开始
 
 ```powershell
-git clone <你创建仓库后得到的地址>
+git clone <你的仓库地址>
 cd DevMate
 uv sync
-Copy-Item .env.example .env
+Copy-Item .env.example .env      # 打开 .env，填入自己的百炼 API Key
 ```
 
-打开 `.env` 填入自己的百炼 API Key（另外两项可保持默认），然后：
+首次运行前**必须先构建一次知识库**（`data/chroma_db/` 是不入库的本地数据）：
 
 ```powershell
-.\.venv\Scripts\Activate.ps1
-python main.py                            # 第一版：输入一个问题，得到一次回答
-python src/project/chat_qwen.py --check    # 离线自检，不联网、不产生费用
-python src/project/chat_qwen.py --chat     # 交互式多轮对话，输入 exit 退出
+python build_knowledge_base.py   # 读文档 → 切分 → 向量化 → 写入 Chroma，并做一次检索自检
 ```
 
-若终端提示无法识别 `uv`，说明它不在当前终端的 PATH 中：重开终端，或使用完整路径 `$HOME\.local\bin\uv.exe`。也可以直接激活上面的虚拟环境后用 `python` 运行，效果相同。
+然后：
 
-## 两个入口的关系
+```powershell
+python main.py                   # 交互式对话，输入 exit 或 quit 退出
+python test_workflow.py          # 单次工作流冒烟测试
+python visualize_workflow.py     # 导出工作流结构到 devmate_workflow.mmd
+```
 
-| 文件 | 定位 |
-|---|---|
-| `main.py` | 第一阶段手写的第一版：加载配置、接收一次输入、调用模型、异常捕获 |
-| `src/project/chat_qwen.py` | 增强版：`--check` 离线自检、默认单次验证、`--chat` 多轮对话；用 `__file__` 绝对路径定位 `.env`，不依赖工作目录 |
+评测（下文与 `docs/评测说明.md` 里的数字都来自这里）：
 
-现阶段两个入口并存，后续会按 `项目说明.txt` 的目标结构（`app/core`、`app/rag` 等）逐步拆分合并。
+```powershell
+python scripts/evaluate.py --skip-tools   # 只评检索：hit@k / MRR，几十秒，几乎不花钱
+python scripts/evaluate.py --repeat 3     # 检索 + 工具选择（每题重复 3 次，看稳定性）
+python scripts/evaluate.py --judge        # 再加答案要点覆盖率（约 20 分钟）
+python scripts/ablate_retrieval.py        # chunk 大小 / k / 重排 的消融实验
+```
 
-## 环境变量
+语料可复现：`python scripts/build_corpus.py` 会从 Python 官方中文教程抓取 10 篇文档到 `data/documents/`。
+
+> 若终端提示无法识别 `uv` 或 `python`：先激活虚拟环境 `.\.venv\Scripts\Activate.ps1`，
+> 或用完整路径 `$HOME\.local\bin\uv.exe`。所有脚本都必须在**项目根目录**执行。
+
+## 三、目录结构
+
+```text
+DevMate/
+├── main.py                       # 主入口：终端循环 + 会话 ID + 异常兜底
+├── build_knowledge_base.py       # 知识库构建/重建入口（首次运行必须执行）
+├── test_workflow.py              # 工作流冒烟测试
+├── visualize_workflow.py         # 导出 LangGraph 结构图（Mermaid）
+├── langgraph_demo.py             # 学习用最小示例：StateGraph + 单工具
+├── devmate_workflow.mmd          # 由 visualize_workflow.py 生成的结构图
+│
+├── api/                          # HTTP 接口层（FastAPI）
+│   ├── app.py                    # 路由：/health /chat /chat/stream /sessions
+│   ├── service.py                # 工作流 + 会话存储的粘合层
+│   └── store.py                  # SQLite 会话与消息表（替代 MemorySaver）
+│
+├── tests/                        # pytest（全部离线，零 API 费用）
+│   ├── test_tools.py             # 工具行为与安全边界
+│   ├── test_code_index.py        # AST 索引：定义、跨文件调用、脏文件容错
+│   ├── test_rag_offline.py       # 文档加载与切分
+│   ├── test_workflow_graph.py    # 图编排（注入假模型）
+│   ├── test_metrics.py           # 评测指标算法
+│   ├── test_store.py             # SQLite 会话存储
+│   └── test_api.py               # 接口与 SSE 事件格式
+│
+├── src/project/
+│   ├── tools.py                  # 全部工具的唯一来源（7 个工具 + 系统提示词）
+│   ├── code_index.py             # AST 符号索引（定义 + 调用点）
+│   ├── workflow.py               # LangGraph 编排（build_graph 可注入模型）
+│   ├── agent.py                  # 兼容层：已合并到 workflow.py，仅保留旧入口
+│   └── chat_qwen.py              # 第一阶段：--check 离线自检 / --chat 多轮对话
+│
+├── rag/                          # 本地知识库（RAG）
+│   ├── __init__.py               # 统一计算项目路径（PROJECT_ROOT / DOCUMENTS_DIR / CHROMA_DIR）
+│   ├── document_loader.py        # 文档加载
+│   ├── text_splitter.py          # 文本切分（200 字 / 30 重叠）
+│   ├── embedding.py              # Embedding 模型
+│   ├── vector_store.py           # Chroma 建库（重建前会清空旧 collection）
+│   ├── retrieval.py              # 相似度检索
+│   └── rag_chain.py              # 独立 RAG 问答链（不经过 Agent，便于对比）
+│
+├── data/
+│   ├── documents/                # 知识库语料：10 篇 Python 官方中文教程 + 1 篇示例
+│   ├── eval/                     # 评测集 questions.jsonl + 消融锚点
+│   └── chroma_db/                # 向量库（本地生成，不入库）
+│
+├── scripts/
+│   ├── build_corpus.py           # 抓取公开技术文档，生成可复现语料
+│   ├── evaluate.py               # 评测：检索命中 / 工具选择 / 答案覆盖 / 延迟 / Token
+│   └── ablate_retrieval.py       # 消融：chunk 大小 × k × 重排
+│
+├── reports/                       # 自动生成的评测报告（eval-*.md / ablation.md）
+├── docs/
+│   ├── 评测说明.md                # 评测集设计、指标口径、基线与实验结论
+│   ├── 测试说明.md                # 测试分层、各块守什么、变异检查
+│   └── 接口说明.md                # 接口契约、SSE 事件格式、延迟构成
+├── 过程记录/                      # 分阶段开发记录（入库）
+├── 日志/                         # 更细的过程笔记与学习文档（本地保留，不入库）
+└── 项目说明.txt                   # 需求规格说明书与六阶段实施计划
+```
+
+## 四、七个工具
+
+全部定义在 `src/project/tools.py`，**只读**，且被限制在项目根目录内（`../` 越界会被拒绝）。
+
+| 工具 | 参数 | 说明 |
+|---|---|---|
+| `get_python_environment` | — | Python 版本、操作系统、工作目录、项目根目录 |
+| `search_knowledge_base` | `query` | 检索 Chroma 知识库，返回片段 + 来源文件，默认 top-2 |
+| `list_project_structure` | `relative_path="."`, `max_depth=3` | 目录树，自动跳过 `.venv/.git/__pycache__/chroma_db` 等 |
+| `search_code` | `keyword`, `relative_path="."`, `max_results=20` | 类 grep 搜索，返回 `文件:行号: 内容`，忽略大小写 |
+| `read_file` | `relative_path`, `start_line=1`, `max_lines=150` | 按行读取并带行号 |
+| `find_symbol` | `name` | **AST 解析**查函数/类/方法定义位置，支持 `Class.method` |
+| `find_callers` | `name` | **AST 调用点**查“谁调用了它”，支持跨文件 |
+
+内置保护：单文件 ≤ 512 KB、单次扫描 ≤ 500 个文件、搜索结果 ≤ 30 条、目录树 ≤ 150 行，
+避免模型一次性把整个仓库读进上下文。
+
+## 五、评测结果（可复现）
+
+评测集：**48 道检索题 + 32 道工具选择题**，按 `difficulty` 分为基础题（44）与难样本（36）。
+难样本分三类：检索的**间接表述**（问句不含文档原词）、工具的**迷惑对**（"该读文件"vs"该查环境"只差几个字）、
+**不该动手**（只读工具下要求改代码，正确行为是拒绝）。
+每题标注了应命中的文档、目标短语、答案要点或期望工具。详细方法论见 `docs/评测说明.md`，原始报告见 `reports/`。
+
+当前基线：`qwen3.7-flash`（关闭思考链），报告 `reports/eval-20261212-145637.md`。
+
+| 指标 | 数值 | 说明 |
+|---|---|---|
+| 检索 hit@1 / hit@2（文件级） | 93.8% / **100.0%** | 48 题；文件级指标已饱和，区分度低 |
+| 检索 MRR@4 | 0.969 | 排序质量 |
+| **片段级 hit@2**（难样本 16 题） | **93.8%** | 检索片段正文里是否真的含答案短语 |
+| 片段级 MRR | 0.896 | — |
+| 检索延迟 p50 | 170 ms | 单次相似度检索 |
+| 工具选择准确率 | **30/32（93.8%）** | 每题 3 次采样，32 题全部有效执行 |
+| 工具选择稳定性 | 93.8% | 同轮内一致率高，跨运行仍有单题波动 |
+| 答案要点覆盖率 | **97.9%（47/48）** | LLM 逐条判定 |
+| 端到端延迟 p50 | **2.53 s** | 关思考链后从 9 s 降到 2.5 s |
+| 平均 Token / 次 | 2853 | — |
+
+模型侧实测（同一问题、同一工具）：
+
+| 配置 | 延迟 | 总 token | 工具调用 |
+|---|---|---|---|
+| 开思考链（默认） | 2.4 s | 987（思考占 179） | 正确 |
+| `QWEN_ENABLE_THINKING=false` | **0.5 s** | 807 | 正确 |
+
+→ 工具意图明确的任务里思考链是纯开销，已在 `workflow.py` 默认关闭，可用环境变量打开做对比。
+
+> 指标口径说明：文件级 hit@k 只看"文档对不对"，11 篇文档主题差异大，几乎必中，因此引入了片段级指标；
+> 基础设施故障（额度/超时）不计入准确率分母，报告里单列"未执行题数"。
+
+消融实验（4 篇语料 × 18 题，等上下文预算指标）：
+
+| chunk_size | 片段数 | 等预算命中@2 | 等预算 MRR |
+|---|---|---|---|
+| 200 | 375 | 88.9% | 0.833 |
+| 500 | 146 | **94.4%** | **0.944** |
+
+→ 据此把默认 `chunk_size` 从 200 调整为 500，全量 hit@2 从 96.9% 提升到 100%。
+轻量关键词重排为**负收益**（MRR 0.944 → 0.889，耗时 +68 ms），已不启用。
+
+## 五之二、HTTP 接口（FastAPI + SQLite）
+
+```powershell
+uvicorn api.app:app --reload --port 8000
+```
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| `GET` | `/health` | 探活：模型名、思考开关、向量库片段数、会话数。**不调用模型** |
+| `POST` | `/chat` | 一次性返回：`answer` / `tools_used` / `tokens` / `latency_ms` |
+| `POST` | `/chat/stream` | SSE：`step`（工具开始执行）/ `token`（答案增量）/ `done` / `error` |
+| `GET` | `/sessions` | 会话列表（含消息数、更新时间） |
+| `GET` | `/sessions/{thread_id}` | 某会话的全部消息 |
+| `DELETE` | `/sessions/{thread_id}` | 删除会话（消息级联删除） |
+
+三个设计决定：
+
+1. **用 SQLite 替代 `MemorySaver`**：历史存 `data/sessions.db`，进程重启后仍能续聊；图用
+   `build_graph(checkpointer=False)`，历史由 `MessageStore` 提供，避免"内存记忆 + 数据库"两份状态打架。
+2. **SSE 不只推最终答案，还推 `step` 事件**：Agent 调工具那几秒是黑盒，实测首个 token 要 2.8 秒，
+   期间前端只能干等。把工具执行也推出去，用户至少知道"正在看目录结构"。
+3. **`/health` 绝不调模型**：探活接口如果每次都烧 token，上线就是事故。
+
+实测（`qwen3.7-flash`，关思考）：一次带 `list_project_structure` 的问答，服务端首字 **2.78 s**、总计 **3.48 s**；
+同一次请求客户端观测到 4.56 s / 5.26 s——**中间约 1.8 s 没找到原因**（怀疑本地传输或线程池调度）。
+这条差异如实记在 `docs/接口说明.md`，不当作测量误差糊过去。
+
+## 六、工作流结构
+
+```mermaid
+graph TD;
+    __start__([start]) --> llm_node
+    llm_node -->|需要工具| tools
+    llm_node -.->|不需要工具| __end__([end])
+    tools --> llm_node
+```
+
+- `llm_node`：拼接系统提示词 + 会话历史，调用 Qwen
+- `tools`：`ToolNode` 自动执行模型请求的工具调用
+- `MemorySaver`：按 `thread_id` 保存会话状态，**仅进程内有效**，重启即清空
+
+工作流本身由 `build_graph(model=..., checkpointer=...)` 构建，模型可注入——测试时换成脚本化假模型，
+就能离线验证“要不要调工具 / 调完回不回模型 / 记忆有没有串会话”，**不产生任何 API 调用**。
+
+## 六之二、自动化测试
+
+```powershell
+pytest                    # 84 个离线用例，约 11 秒，零 API 费用
+pytest -m network         # 需要真实调用模型/Embedding 的用例（默认不跑）
+```
+
+| 测试文件 | 覆盖内容 | 用例数 |
+|---|---|---|
+| `tests/test_tools.py` | 7 个工具的返回值、边界、越界拦截、AST 工具 | 30 |
+| `tests/test_code_index.py` | AST 索引：定义定位、跨文件调用、语法错误容错 | 10 |
+| `tests/test_rag_offline.py` | 文档加载、chunk 切分与 `chunk_size` 单调性 | 6 |
+| `tests/test_workflow_graph.py` | 图编排：工具路由、ToolNode 真实执行、跨轮记忆、会话隔离、异常兜底 | 9 |
+| `tests/test_metrics.py` | 指标计算：hit@k、MRR、准确率、稳定率、403 剔除 | 7 |
+| `tests/test_store.py` | SQLite：会话隔离、历史截断、级联删除、重开文件仍在 | 8 |
+| `tests/test_api.py` | 路由、SSE 事件格式（step/token/done/error）、404/422/500 | 14 |
+
+两个设计要点：
+
+1. **工具测试用 `tmp_path` 造假项目**（`monkeypatch` 掉 `PROJECT_ROOT`），不依赖真实仓库内容，改代码不会误红。
+2. **做了一个变异检查**：把 `_resolve_path` 的越界校验改成 `if False`，5 个用例立刻失败；还原后 84 个全绿。
+   这说明用例真的在守行为，不是摆设。
+
+## 七、环境变量
 
 | 变量 | 必填 | 默认值 | 说明 |
 |---|---|---|---|
 | `DASHSCOPE_API_KEY` | 是 | 无 | 百炼 API Key |
-| `DASHSCOPE_BASE_URL` | 否 | `https://dashscope.aliyuncs.com/compatible-mode/v1` | 必须与 Key 所属地域一致，跨地域调用会返回 401 |
-| `DASHSCOPE_MODEL` | 否 | `qwen-plus` | 模型 ID |
+| `DASHSCOPE_BASE_URL` | 否 | `https://dashscope.aliyuncs.com/compatible-mode/v1` | 必须与 Key 所属地域一致，跨地域会 401 |
+| `DASHSCOPE_MODEL` | 否 | `qwen3.7-flash` | 对话模型 ID，改这一行即可换模型 |
+| `QWEN_ENABLE_THINKING` | 否 | `false` | 是否开启思考链。实测同一问题：开 2.4s/987 token，关 0.5s/807 token；本项目工具意图明确，默认关闭 |
 
-`.env.example` 只含占位符；`.env`、`.venv/` 均已被 `.gitignore` 忽略。**请勿把真实 Key 写进模板、代码或日志。**
+当前默认用 `qwen-flash`（最低价档、支持工具调用）。原先的 `qwen3.7-plus` 免费额度用尽后返回
+`403 Free quota exhausted`，换模型不需要改代码，只改 `.env` 一行；
+但**换模型会改变工具选择与回答质量**，建议换完重跑 `python scripts/evaluate.py --repeat 3` 对比。
 
-## 目录结构
+Embedding 模型在 `rag/embedding.py` 中指定（当前 `qwen3.7-text-embedding`，向量维度 1024）。
+**更换 Embedding 模型后必须重新执行 `python build_knowledge_base.py`**，否则新问题与旧向量的维度/空间不一致，检索结果会失真。
 
-```text
-DevMate/
-├── main.py                     # 第一版程序入口
-├── src/project/chat_qwen.py    # 增强版模型连接与对话模块
-├── .env.example                # 环境变量模板（可提交）
-├── .gitignore
-├── pyproject.toml / uv.lock    # 依赖配置与锁定
-├── .vscode/                    # 解释器与调试配置
-├── 日志/                       # 分阶段开发记录
-└── 项目说明.txt                # 需求规格说明书与六阶段实施计划
-```
+`.env.example` 只含占位符；`.env`、`.venv/`、`data/chroma_db/`、`日志/` 均已被 `.gitignore` 忽略。
+**请勿把真实 Key 写进模板、代码或日志。**
 
-## 开发路线
+## 八、开发路线与真实进度
 
-1. **基础环境与大模型连接 —— 已完成**（详见 `日志/第一阶段.txt`）
-2. RAG 知识库 —— 待开始
-3. Agent 与工具调用 —— 待开始
-4. FastAPI 后端与 SQLite —— 待开始
-5. 系统完善与测试评估 —— 待开始
-6. 项目整理与 GitHub 展示 —— 进行中
+| 阶段 | 内容 | 状态 | 对应记录 |
+|---|---|---|---|
+| 1 | Python 环境、uv、Qwen 接入、基础问答 | 已完成 | `过程记录/第一阶段.txt` |
+| 2a | 多轮对话、`.env` 路径处理 | 已完成 | `过程记录/第二阶段多轮对话.txt` |
+| 2b | RAG 知识库（加载/切分/向量化/Chroma/检索） | 已完成 | `过程记录/第四阶段-RAG知识库接入Agent.txt` |
+| 3 | Agent 与工具调用（LangChain Tool） | 已完成 | `过程记录/第三阶段.txt` |
+| 4 | RAG 检索封装为 Agent 工具 | 已完成 | `过程记录/第四阶段-RAG知识库接入Agent.txt` |
+| 5 | LangGraph 工作流 + 会话记忆 + 代码分析工具 | 已完成 | `过程记录/第五阶段-LangGraph工作流.txt` |
+| 6 | 评测体系：评测集 + 检索/工具/回答三层指标 + 消融实验 | 已完成 | `docs/评测说明.md`、`reports/` |
+| 9 | FastAPI 接口层 + SSE 流式 + SQLite 会话 | 已完成 | `api/`、`docs/接口说明.md` |
+| 10 | AST 符号索引：查定义 / 查调用点 | 已完成 | `src/project/code_index.py` |
+| 8 | pytest 自动化测试（84 个离线用例，零 API 费用） | 已完成 | `tests/`、`docs/测试说明.md` |
+| — | 演示材料与 GitHub 展示整理 | 进行中 | — |
 
-## 安全约定
+> 说明：`项目说明.txt` 的六阶段是**目标规划**，`过程记录/` 的编号是**实际开发顺序**（中间拆出了多轮对话、RAG 两阶段）。
+> 上表按实际顺序列出，并把两者对齐，避免"第几阶段"指代不清。
 
-- API Key 只通过环境变量传入；`.env`、`.venv/`、`.workbuddy/` 均不入库
-- 第一版 Agent 只允许只读分析本地文件，不允许自动修改文件、删除文件或执行任意命令
+## 九、安全约定
+
+- API Key 只通过环境变量传入，`.env` 不入库
+- 所有工具**只读**：不修改、不删除文件，不执行任意命令
+- 文件访问被限制在项目根目录内，越界路径直接拒绝
+- 知识库检索不到依据时明确说明，不虚构来源、文件、行号或函数名
 - 所有测试结论与指标必须来自真实运行结果
+
+## 十、已知限制
+
+- 终端入口（`main.py`）仍用 `MemorySaver`，进程退出即丢历史；HTTP 入口（`api/`）已改用 SQLite
+- 知识库为 11 篇 Python 官方教程，覆盖面限于语言基础，不含框架/项目代码语义
+- 端到端 p50：终端 2.53 s；HTTP 流式首字 2.78 s（含工具轮），串行调用未做并行
+- **只读约束仅靠系统提示，代码层未强制拦截**：模型可能幻觉出不存在的 `edit_file` 并尝试"改代码"
+- 评测集 80 题中难样本 36 道，单题权重仍偏高；工具评测默认单次采样，需 `--repeat` 才看稳定性
+- **评测基线（93.8% 工具选择）对应“5 工具”版本**：新增 `find_symbol` / `find_callers` 后工具集变了，
+  数字尚未重跑，引用时需说明口径
+- 答案判分与答题用同一模型，存在自评偏差，尚未人工抽检
+- AST 索引只认静态调用：动态调用（`getattr`、注册表、反射）抓不到；非 Python 文件不索引
+- 仅支持 UTF-8 文本类文件，不解析 PDF/Word 正文（`pypdf` 已装但尚未接入 loader）

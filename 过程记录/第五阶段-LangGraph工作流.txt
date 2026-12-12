@@ -1,0 +1,358 @@
+ DevMate 第五阶段开发日志：LangGraph 工作流、工具合并与代码分析能力
+
+ 一、阶段概述
+
+项目名称： DevMate——智能技术文档与代码库助手
+开发阶段： 第五阶段
+阶段主题： 用 LangGraph 组织 Agent 执行流程，并把工具层收敛为唯一来源，同时补齐代码库只读分析能力
+
+开发环境：
+- 操作系统：Windows 11
+- 开发工具：Visual Studio Code
+- Python 版本：3.12.7
+- Python 环境管理：uv
+- 大语言模型：Qwen（qwen-plus）
+- 模型调用框架：LangChain
+- 工作流框架：LangGraph
+- 向量数据库：Chroma
+- Embedding 模型：qwen3.7-text-embedding（维度 1024）
+
+第四阶段结束时，DevMate 已经能对话、能查 Python 环境、能检索本地知识库，
+但执行流程仍由 langchain 的 `create_agent` 内部循环控制，项目自己无法看到"模型在哪一步决定调用了哪个工具"。
+
+本阶段做了三件事：
+1. 用 LangGraph 的 StateGraph 把执行流程显式画出来，并加入 checkpointer 实现会话记忆；
+2. 把散落在 `agent.py` 与 `workflow.py` 里的两份工具定义合并为唯一来源；
+3. 按项目说明书"模块二：本地代码库智能分析"的要求，新增目录结构、代码搜索、文件读取三个只读工具。
+
+ 二、阶段开发目标
+
+1. 理解 LangGraph 的 State、Node、Edge、条件边、Checkpointer 等核心概念。
+2. 先写一个最小可跑示例，再改写为正式工作流。
+3. 保持第四阶段已有的对话、知识库、环境查询能力不退化。
+4. 解决 `agent.py` 与 `workflow.py` 工具重复定义、提示词不一致的问题。
+5. 修复 `rag` 包内导入路径不统一、路径依赖当前工作目录的问题。
+6. 新增项目目录结构、代码关键字搜索、文件内容读取三个工具，并限制为只读、限制在项目目录内。
+7. 对全部工具与工作流进行实际运行验证，结论以真实输出为依据。
+
+ 三、工作流设计
+
+ 3.1 核心概念对应关系
+
+| 概念 | 在 DevMate 中的具体含义 |
+|---|---|
+| State（状态） | `MessagesState`，即整段对话消息列表，随每一步流转 |
+| Node（节点） | `llm_node` 负责调模型；`tools` 负责执行工具 |
+| Edge（边） | `START → llm_node`、`tools → llm_node` |
+| Conditional Edge（条件边） | `llm_node` 之后由 `tools_condition` 判断：有 tool_calls 就走 `tools`，否则结束 |
+| Checkpointer（检查点） | `MemorySaver`，按 `thread_id` 保存每个会话的 State |
+
+整个流程是一个"模型判断 → 执行工具 → 回到模型"的循环，
+直到模型不再请求工具为止。这正是 Agent 与"一问一答"程序最本质的区别：
+**下一步走哪条边不是代码写死的，而是由模型输出的 tool_calls 决定的。**
+
+ 3.2 与上一阶段的差别
+
+| | 第四阶段（create_agent） | 第五阶段（StateGraph） |
+|---|---|---|
+| 流程可见性 | 封装在框架内部 | 节点与边全部显式声明，可导出结构图 |
+| 状态管理 | 自己维护 `conversation_history` 列表 | checkpointer 自动读写 State |
+| 记忆 | 进程内列表，重启丢失 | 进程内 checkpointer，重启丢失（待换持久化） |
+| 扩展点 | 只能靠提示词 | 可以在任意节点之间插入新节点（如路由、检索前处理） |
+
+ 四、实现过程
+
+ 4.1 先写最小示例：langgraph_demo.py
+
+为避免一上手就改坏主程序，先写了 `langgraph_demo.py`：
+只绑定 `search_knowledge_base` 一个工具，用 `MessagesState` + `ToolNode` + `tools_condition`
+跑通"提问 → 检索 → 回答"，并在 `llm_node` 里打印执行标记，确认节点确实被调用。
+
+这一步验证了三件事：图能编译、条件边能正确分流、工具结果能回到模型。
+确认无误后才开始写正式工作流。
+
+ 4.2 正式工作流：src/project/workflow.py
+
+正式版在示例基础上补了三处工程化处理：
+
+1. **系统提示词不写入历史**
+   每轮请求临时拼接 `SystemMessage`，而不是把它塞进消息列表再存进 State。
+   否则历史里会累积 N 条重复的系统提示，既浪费 token 又干扰模型。
+
+2. **模型调用失败不炸流程**
+   `llm_node` 里包了 try/except，失败时返回一条 `AIMessage("模型调用失败：...")`，
+   让上游（`main.py`）仍能正常打印，而不是抛栈退出。
+
+3. **补齐网络参数**
+   `ChatOpenAI` 增加 `timeout=60`、`max_retries=2`。
+   第四阶段只有 `agent.py` 里设了这两个参数，工作流版本此前漏了。
+
+ 4.3 工作流可视化：visualize_workflow.py
+
+`devmate_graph.get_graph().draw_mermaid()` 把编译后的结构导出为 Mermaid，
+写入 `devmate_workflow.mmd`。实际输出确认结构为：
+
+```
+__start__ --> llm_node
+llm_node -.-> __end__
+llm_node -.-> tools
+tools --> llm_node
+```
+
+工具节点上会列出当前注册的全部工具名，因此这个文件同时起到了"工具清单快照"的作用。
+改动工具后用 `python visualize_workflow.py` 重新导出即可。
+
+ 4.4 工具层合并
+
+重构前的问题是：`src/project/agent.py`（create_agent 版）和 `src/project/workflow.py`
+各自定义了一份 `get_python_environment` 和 `search_knowledge_base`，两份实现已经开始不一致：
+
+- `agent.py` 版返回"Python 版本 + `os.getcwd()`"
+- `workflow.py` 版返回"Python 版本 + `platform.platform()`"
+
+也就是说，第四阶段日志里写的"返回运行目录 D:\project"在新工作流里其实已经不成立。
+这类"同一功能两处实现"的问题，靠记忆同步迟早出错。
+
+处理方式：
+1. 新建 `src/project/tools.py`，把全部工具、常量、系统提示词集中到这里，成为**唯一来源**；
+2. `workflow.py` 只保留编排逻辑（`from src.project.tools import SYSTEM_PROMPT, tools`）；
+3. `agent.py` 改为**兼容层**：不再包含任何实现，只重新导出工具与 `build_agent()`，
+   保证旧命令（`from src.project.agent import ...`）不失效。
+
+现在改一个工具只需要改 `tools.py` 一个文件。
+
+ 4.5 新增代码分析三件套
+
+按项目说明书模块二的要求，新增三个只读工具：
+
+1. **list_project_structure(relative_path=".", max_depth=3)**
+   递归输出目录树，自动跳过 `.git`、`.venv`、`.vscode`、`__pycache__`、`chroma_db` 等目录，
+   最多输出 150 行，超限时明确提示"可调小 max_depth 或指定子目录"。
+
+2. **search_code(keyword, relative_path=".", max_results=20)**
+   遍历文本类文件（`.py/.md/.txt/.toml/.json/.yaml` 等）做不区分大小写的关键字匹配，
+   返回"文件:行号: 内容"，并报告本次扫描了多少个文件。
+   单文件超过 512 KB 跳过，单次最多扫描 500 个文件。
+
+3. **read_file(relative_path, start_line=1, max_lines=150)**
+   按行读取并附带行号，返回总行数，便于模型判断是否还需要继续读下一段。
+
+安全边界（对应项目说明书的非功能要求）：
+- 统一走 `_resolve_path()`，只允许访问 `PROJECT_ROOT` 内部，`../` 越界直接拒绝；
+- 三个工具全部只读，删除/修改/执行命令的能力一个都没有；
+- 所有工具都包了 try/except，失败时返回中文错误说明而不是抛异常，
+  这样 Agent 能在工具失败后继续给出建议，而不是整个会话中断。
+
+ 五、重构中遇到的问题与解决
+
+ 问题一：rag 包导入路径不统一
+
+现象：`retrieval.py`、`rag_chain.py` 用 `from rag.xxx import`，
+而 `vector_store.py`、`text_splitter.py`、`document_loader.py` 用 `from document_loader import`。
+后果是只能用 `python rag/vector_store.py` 这种"进目录直接跑"的方式，
+一旦用 `python -m rag.vector_store` 或从项目根导入就 `ModuleNotFoundError`。
+
+解决：全部统一为基于项目根目录的包路径，并新增 `rag/__init__.py` 统一计算路径：
+
+```python
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DOCUMENTS_DIR = PROJECT_ROOT / "data" / "documents"
+CHROMA_DIR = PROJECT_ROOT / "data" / "chroma_db"
+```
+
+之后建库入口改为项目根目录的 `build_knowledge_base.py`，不再依赖"在某个目录里执行脚本"。
+
+ 问题二：向量库路径依赖当前工作目录
+
+原来 `Chroma(persist_directory="data/chroma_db")` 是相对路径，必须恰好在项目根目录运行，
+之后接 FastAPI 时工作目录一变就会连到空库。
+
+解决：改为 `str(CHROMA_DIR)` 绝对路径。修改后实测仍能连上已有库（collection 内 2 条文本块），
+说明路径变更没有破坏已有数据。
+
+ 问题三：重建知识库会重复写入
+
+`build_knowledge_base.py` 第一次执行后再次执行时，`Chroma.from_documents` 会把同样的
+文本块再写一遍，检索结果出现重复片段。
+
+解决：建库前先尝试 `delete_collection()` 清空同名 collection，再重新写入。
+实测第二次构建输出"已清空旧的 devmate_documents collection，开始重建"，检索片段不再重复。
+
+ 问题四：目录树 max_depth 语义不清
+
+最初默认 `max_depth=2`，结果 `src/` 下只显示到 `project/`，看不到 `tools.py` 等文件，
+工具对模型几乎没有信息量。
+
+解决：默认值改为 3，上限 5。调整后 `src` 子树能完整列出 5 个文件。
+
+ 问题五：会话记忆被所有会话共享
+
+原来 `main.py` 固定传 `thread_id="default"`，同一进程内所有会话共用一份记忆。
+虽然 `MemorySaver` 只在进程内有效，但同一次运行里连续测试不同问题时会互相污染。
+
+解决：`main.py` 每次启动生成 `thread_id = f"cli-{int(time.time())}"` 并打印出来，
+一次运行 = 一个会话。跨进程持久化留到接入 SQLite 时再解决。
+
+ 六、测试与真实结果
+
+ 6.1 导入与结构检查
+
+```
+workflow import OK, tools: ['get_python_environment', 'search_knowledge_base',
+                            'list_project_structure', 'search_code', 'read_file']
+nodes: ['__start__', 'llm_node', 'tools', '__end__']
+agent shim OK: CompiledStateGraph
+chroma OK, collection count: 2
+```
+
+ 6.2 知识库构建自检
+
+```
+成功加载文档数量：1
+文本切分完成，文本块数量：2
+已清空旧的 devmate_documents collection，开始重建。
+数据库保存位置：D:\project\data\chroma_db
+自检检索结果数量： 1
+首条命中来源： D:\project\data\documents\python_basics.md
+```
+
+ 6.3 目录结构工具
+
+```
+src/
+└── project/
+    ├── __init__.py
+    ├── agent.py
+    ├── chat_qwen.py
+    ├── tools.py
+    └── workflow.py
+
+共列出 6 项，其中文件 5 个。
+```
+
+ 6.4 代码搜索工具
+
+输入 `MemorySaver`，范围全项目：
+
+```
+在 . 范围内找到 3 处匹配（已扫描 34 个文件）：
+src/project/workflow.py:12: from langgraph.checkpoint.memory import MemorySaver
+src/project/workflow.py:81: # MemorySaver 把会话状态保存在内存中，进程结束即清空
+src/project/workflow.py:82: memory = MemorySaver()
+```
+
+输入不存在的关键词，返回"未找到……（已扫描 7 个文件）"，没有编造结果。
+
+ 6.5 文件读取与越界保护
+
+```
+文件：src/project/workflow.py
+总行数：105
+当前显示：第 1-14 行
+---
+   1 | # src/project/workflow.py
+   2 | # DevMate 正式工作流：LangGraph + Qwen + Tools + 对话记忆
+   ...
+```
+
+读取 `../Windows/win.ini` 时返回：`文件读取失败：只能访问项目目录 D:\project 内的路径`。
+越界保护生效。
+
+ 6.6 端到端工作流测试（真实模型调用）
+
+第一轮输入：
+```
+先看一下 src/project 目录结构，然后告诉我 workflow.py 里定义了几个函数，都叫什么。
+```
+模型自主连续调用了 `list_project_structure` 和 `read_file`，回答节选：
+
+```
+workflow.py 中定义的函数：
+1. llm_node(state: MessagesState)     第 42 行
+2. invoke_devmate(question, thread_id) 第 91 行
+其余代码主要是模块级初始化逻辑……
+```
+
+第二轮（同一 thread_id，验证上下文）：
+```
+这个工作流用的是哪个图编排框架？
+```
+回答节选：
+
+```
+这个工作流使用的图编排框架是 LangGraph。
+从 workflow.py 的导入部分（第 10-12 行）……
+使用 StateGraph 构建有向图，通过 add_node / add_edge 定义节点和边……
+```
+
+第二轮没有重新询问"哪个文件"，模型直接沿用了上一轮已读取的文件信息，
+说明 checkpointer 的会话记忆与上下文承接正常工作。
+
+ 6.7 测试结论
+
+| 测试项 | 结果 |
+|---|---|
+| 工作流导入与图结构 | 通过（4 个节点，5 个工具） |
+| 知识库构建与自检检索 | 通过 |
+| 目录结构工具 | 通过 |
+| 代码搜索工具 | 通过（含未命中场景） |
+| 文件读取与越界拒绝 | 通过 |
+| 端到端多轮 + 多工具调用 | 通过 |
+| 兼容层 agent.py | 通过（返回 CompiledStateGraph） |
+
+ 七、本阶段涉及的核心技术
+
+1. **LangGraph StateGraph**：把 Agent 的执行流程建模为状态机，节点是函数，边是流转规则。
+2. **条件边 tools_condition**：根据模型返回的 tool_calls 决定走工具还是结束，是"自主调用"的实现关键。
+3. **Checkpointer / thread_id**：按会话隔离状态，实现多轮记忆；换持久化后端即可跨进程。
+4. **LangChain @tool**：函数签名 + docstring 就是工具的对外契约，描述写不清模型就选错工具。
+5. **工具的安全边界**：路径解析 + 白名单 + 只读，是让模型"能看代码"但不"能改代码"的前提。
+
+ 八、项目结构变化
+
+```
+DevMate/
+├── build_knowledge_base.py       新增：知识库构建入口（首次运行必须执行）
+├── main.py                       修改：新工具说明、会话 ID、KeyboardInterrupt
+├── visualize_workflow.py         沿用：结构图导出
+├── devmate_workflow.mmd          更新：工具节点列出 5 个工具
+├── src/project/
+│   ├── tools.py                  新增：全部工具 + 系统提示词（唯一来源）
+│   ├── workflow.py               重写：只负责编排，工具改为外部导入
+│   └── agent.py                  改写：兼容层，不再包含实现
+└── rag/
+    ├── __init__.py               新增：统一路径锚点
+    ├── document_loader.py        修改：包导入 + 绝对路径
+    ├── text_splitter.py          修改：包导入 + 绝对路径
+    ├── vector_store.py           修改：包导入 + 绝对路径 + 重建前清空
+    ├── retrieval.py              修改：绝对路径
+    └── rag_chain.py / embedding.py  保持不变
+```
+
+ 九、阶段总结与心得
+
+本阶段最大的收获不是"学会了 LangGraph 的 API"，而是理解了它的价值所在：
+把原本藏在框架内部的循环显式画出来之后，"模型在哪一步做了什么决定"第一次变得可观察、可插入、可测试。
+结构图能导出、节点能加打印、边能改条件，这三点让后续接入更多工具和路由逻辑时有了明确的落点。
+
+第二个体会是**重复实现比不会写更危险**。两份工具定义在两周内就已经出现了行为差异
+（返回 `os.getcwd()` 还是 `platform.platform()`），而日志里记录的还是旧行为。
+把工具收敛到单一文件、让 `agent.py` 退化成兼容层，成本很低，但消除了"改一处忘一处"的隐患。
+
+第三个体会来自新增的三个代码分析工具：**工具描述和边界比实现更难写**。
+同样是"搜索代码"，要不要忽略大小写、要不要跳过虚拟环境、最多返回多少条、越界怎么回答，
+这些决定直接影响模型能不能用对工具、会不会把整个仓库读爆上下文。
+安全边界必须在工具层硬编码，不能指望提示词约束。
+
+ 十、下一阶段计划
+
+第六阶段按项目说明书进入后端接口层：
+
+1. 学习 FastAPI 基础，创建 `app/api/routes.py`。
+2. 实现 `/chat` 对话接口，复用 `invoke_devmate()`，用请求参数传入 `thread_id`。
+3. 实现 `/documents` 文档导入与重建知识库接口。
+4. 实现 `/code/structure`、`/code/search` 接口，直接复用工具函数。
+5. 用 SQLite 保存会话与任务记录，把 `MemorySaver` 换成可持久化的 checkpointer。
+6. 补充 pytest 用例：工具单元测试（不花钱的部分）+ 一次真实链路冒烟测试。
+
+第五阶段状态：已完成代码重构、能力扩展与真实运行验证。
