@@ -1,0 +1,169 @@
+# api/app.py
+# DevMate HTTP 接口层：/chat 普通返回、/chat/stream SSE 流式、/sessions 会话管理、/health 自检。
+
+import json
+import os
+import time
+import uuid
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+
+from rag import CHROMA_DIR, PROJECT_ROOT
+
+from .service import ChatService
+from .store import MessageStore
+
+DEFAULT_DB = PROJECT_ROOT / "data" / "sessions.db"
+DEFAULT_COLLECTION = "devmate_documents"
+
+
+# ==========================================
+# 1. 请求 / 响应模型
+# ==========================================
+
+class ChatRequest(BaseModel):
+    message: str = Field(..., min_length=1, max_length=4000, description="用户问题")
+    thread_id: str | None = Field(default=None, description="会话 ID，不传则自动生成")
+
+
+class ChatResponse(BaseModel):
+    thread_id: str
+    answer: str
+    tools_used: list[str]
+    tokens: int
+    latency_ms: float
+
+
+# ==========================================
+# 2. 应用工厂
+# ==========================================
+
+def create_app(service=None, store=None) -> FastAPI:
+    """构建 FastAPI 应用。
+
+    service / store 可注入——接口层测试时传入假服务，就不需要真实模型和向量库。
+    """
+
+    store = store or MessageStore(os.getenv("DEVMATE_DB", DEFAULT_DB))
+    service = service or ChatService(store)
+
+    app = FastAPI(
+        title="DevMate API",
+        description="可评测的代码库问答 Agent：知识库检索 + 项目结构 + 代码搜索 + 文件读取 + 环境查询",
+        version="1.0.0",
+    )
+
+    # 方便本地前端 / 演示页面直接调
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    app.state.store = store
+    app.state.service = service
+
+    # ---------- 自检 ----------
+
+    @app.get("/health")
+    def health():
+        """不调用模型：只报配置与向量库现状，可放心做探活。"""
+
+        kb = {"collection": DEFAULT_COLLECTION, "path": str(CHROMA_DIR), "chunks": None, "error": ""}
+
+        try:
+            import chromadb
+
+            client = chromadb.PersistentClient(path=str(CHROMA_DIR))
+            names = [item.name for item in client.list_collections()]
+            kb["chunks"] = client.get_collection(DEFAULT_COLLECTION).count() if DEFAULT_COLLECTION in names else 0
+        except Exception as error:  # 向量库没建好也要能探活
+            kb["error"] = str(error)
+
+        return {
+            "status": "ok",
+            "model": os.getenv("DASHSCOPE_MODEL", "qwen3.7-flash"),
+            "thinking": os.getenv("QWEN_ENABLE_THINKING", "false"),
+            "knowledge_base": kb,
+            "sessions": len(store.list_sessions()),
+        }
+
+    # ---------- 对话 ----------
+
+    @app.post("/chat", response_model=ChatResponse)
+    def chat(payload: ChatRequest):
+        thread_id = payload.thread_id or uuid.uuid4().hex[:12]
+        try:
+            return service.ask(thread_id, payload.message)
+        except Exception as error:
+            raise HTTPException(status_code=500, detail=f"对话失败：{error}")
+
+    @app.post("/chat/stream")
+    def chat_stream(payload: ChatRequest):
+        """SSE 流式输出。事件：step（工具执行）/ token（答案增量）/ done / error。"""
+
+        thread_id = payload.thread_id or uuid.uuid4().hex[:12]
+
+        def event_stream():
+            started = time.perf_counter()
+            first_token_ms = None
+            try:
+                for kind, data in service.stream(thread_id, payload.message):
+                    if kind == "token":
+                        if first_token_ms is None:
+                            first_token_ms = round((time.perf_counter() - started) * 1000, 1)
+                        yield f"event: token\ndata: {json.dumps({'text': data}, ensure_ascii=False)}\n\n"
+                    elif kind == "step":
+                        yield f"event: step\ndata: {json.dumps({'tool': data}, ensure_ascii=False)}\n\n"
+                    else:
+                        payload_out = dict(data)
+                        # 首字延迟要真实上报，不能留 None 让前端猜
+                        payload_out["first_token_ms"] = first_token_ms
+                        payload_out["total_ms"] = round((time.perf_counter() - started) * 1000, 1)
+                        yield f"event: done\ndata: {json.dumps(payload_out, ensure_ascii=False)}\n\n"
+            except Exception as error:
+                body = {"detail": f"流式输出失败：{error}", "thread_id": thread_id}
+                yield f"event: error\ndata: {json.dumps(body, ensure_ascii=False)}\n\n"
+
+            # 让日志里能看到整条流的耗时
+            print(f"[SSE] thread={thread_id} 用时 {time.perf_counter() - started:.1f}s")
+
+        return StreamingResponse(
+            event_stream(),
+            media_type="text/event-stream",
+            headers={
+                "Cache-Control": "no-cache",
+                "X-Accel-Buffering": "no",  # 关掉 nginx 缓冲，否则流式会被攒成一次性返回
+            },
+        )
+
+    # ---------- 会话管理 ----------
+
+    @app.get("/sessions")
+    def list_sessions():
+        return {"sessions": store.list_sessions()}
+
+    @app.get("/sessions/{thread_id}")
+    def get_session(thread_id: str):
+        messages = store.messages(thread_id)
+
+        if not messages:
+            raise HTTPException(status_code=404, detail=f"会话不存在：{thread_id}")
+
+        return {"thread_id": thread_id, "messages": messages}
+
+    @app.delete("/sessions/{thread_id}")
+    def delete_session(thread_id: str):
+        if not store.delete_session(thread_id):
+            raise HTTPException(status_code=404, detail=f"会话不存在：{thread_id}")
+        return {"deleted": thread_id}
+
+    return app
+
+
+app = create_app()
