@@ -6,7 +6,7 @@ config:
 graph TD;
 	__start__([<p>__start__</p>]):::first
 	llm_node(llm_node)
-	tools(tools<hr/><small><em>__tools = get_python_environment, search_knowledge_base</em></small>)
+	tools(tools<hr/><small><em>__tools = get_python_environment, search_knowledge_base, list_project_structure, search_code, read_file, find_symbol, find_callers</em></small>)
 	__end__([<p>__end__</p>]):::last
 	__start__ --> llm_node;
 	llm_node -.-> __end__;

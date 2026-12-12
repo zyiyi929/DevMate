@@ -1,6 +1,8 @@
 # main.py
 # DevMate 主程序：使用 LangGraph 工作流
 
+import time
+
 from src.project.workflow import invoke_devmate
 
 
@@ -10,10 +12,15 @@ from src.project.workflow import invoke_devmate
 
 def main():
 
+    # 每个进程一个独立的会话 ID，避免不同次运行共用同一份内存记忆
+    thread_id = f"cli-{int(time.time())}"
+
     print("=" * 50)
     print("DevMate 智能开发助手已启动！")
     print("当前使用 LangGraph 工作流")
     print("支持：普通对话、Python环境查询、本地知识库检索")
+    print("      项目结构查看、代码关键字搜索、文件内容读取")
+    print(f"会话 ID：{thread_id}（记忆仅保存在本次运行的内存中）")
     print("输入 exit 或 quit 可以退出对话。")
     print("=" * 50)
 
@@ -35,12 +42,17 @@ def main():
 
             print("\nDevMate 正在思考...\n")
 
-            # 调用 LangGraph 工作流
-            answer = invoke_devmate(question)
+            # 调用 LangGraph 工作流（同一会话内自动带上下文）
+            answer = invoke_devmate(question, thread_id=thread_id)
 
             # 输出回答
             print("DevMate：")
             print(answer)
+
+        except KeyboardInterrupt:
+
+            print("\nDevMate 已退出。")
+            break
 
         except Exception as e:
 

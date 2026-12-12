@@ -1,16 +1,19 @@
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-# 从之前编写的文档加载模块中导入函数
-from document_loader import load_markdown
+# 统一使用基于项目根目录的包路径，避免依赖当前工作目录
+from rag import DOCUMENTS_DIR
+from rag.document_loader import load_markdown
 
 
-def split_documents(documents):
+def split_documents(documents, chunk_size=200, chunk_overlap=30):
     """
     将加载好的文档切分成多个较小的文本块。
 
     参数：
         documents：由文档加载器读取的 Document 对象列表
+        chunk_size：每个文本块的最大字符数（消融实验可传入不同值）
+        chunk_overlap：相邻文本块之间的重叠字符数
 
     返回：
         chunks：切分后的 Document 对象列表
@@ -18,8 +21,8 @@ def split_documents(documents):
 
     # 创建文本切分器
     text_splitter = RecursiveCharacterTextSplitter(
-        chunk_size=200,       # 每个文本块最多包含约 200 个字符
-        chunk_overlap=30,     # 相邻文本块之间保留 30 个字符的重叠
+        chunk_size=chunk_size,     # 每个文本块最多包含约 chunk_size 个字符
+        chunk_overlap=chunk_overlap,  # 相邻文本块之间保留重叠，减少语义被切断
         separators=["\n\n", "\n", "。", "！", "？", " ", ""]
         # 按照优先级尝试切分：
         # 先按空行，再按换行，再按中文句号等标点，最后才按字符切分
@@ -34,7 +37,7 @@ def split_documents(documents):
 if __name__ == "__main__":
 
     # 指定测试文档的路径
-    file_path = "data/documents/python_basics.md"
+    file_path = DOCUMENTS_DIR / "python_basics.md"
 
     # 第一步：读取原始文档
     documents = load_markdown(file_path)

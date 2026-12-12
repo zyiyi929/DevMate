@@ -1,6 +1,9 @@
 
 from pathlib import Path
+
 from langchain_community.document_loaders import TextLoader
+
+from rag import DOCUMENTS_DIR
 
 
 def load_markdown(file_path):
@@ -30,14 +33,46 @@ def load_markdown(file_path):
     return documents
 
 
-if __name__ == "__main__":
-    file_path = "data/documents/python_basics.md"
+# 知识库支持的文件类型
+SUPPORTED_SUFFIXES = {".md", ".txt"}
 
-    docs = load_markdown(file_path)
+
+def load_documents_from_dir(directory=None):
+    """
+    加载目录下全部支持类型的文档（不再是单篇硬编码）。
+
+    参数：
+        directory：文档目录，默认 data/documents
+
+    返回：
+        合并后的 Document 列表，每篇文档的 metadata 保留各自来源路径
+    """
+
+    target = Path(directory) if directory else DOCUMENTS_DIR
+
+    if not target.exists():
+        raise FileNotFoundError(f"文档目录不存在：{target}")
+
+    files = sorted(
+        item for item in target.iterdir()
+        if item.is_file() and item.suffix.lower() in SUPPORTED_SUFFIXES
+    )
+
+    if not files:
+        raise FileNotFoundError(f"目录内没有可加载的文档：{target}")
+
+    documents = []
+
+    for file_path in files:
+        documents.extend(load_markdown(file_path))
+
+    return documents
+
+
+if __name__ == "__main__":
+    docs = load_documents_from_dir()
 
     print(f"成功加载 {len(docs)} 份文档！")
-    print("\n文档内容：")
-    print(docs[0].page_content)
 
-    print("\n文档来源：")
-    print(docs[0].metadata)
+    for doc in docs:
+        print(f" - {Path(doc.metadata.get('source', '')).name}：{len(doc.page_content)} 字符")

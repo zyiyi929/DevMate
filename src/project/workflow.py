@@ -1,18 +1,17 @@
 # src/project/workflow.py
 # DevMate 正式工作流：LangGraph + Qwen + Tools + 对话记忆
+# 工具统一定义在 src/project/tools.py，本文件只负责编排执行流程。
 
 import os
-import platform
 
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
-from langchain_core.tools import tool
-from langchain_core.messages import SystemMessage, HumanMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langgraph.graph import START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 from langgraph.checkpoint.memory import MemorySaver
 
-from rag.retrieval import search_documents
+from src.project.tools import SYSTEM_PROMPT, tools
 
 
 # ==========================================
@@ -23,164 +22,113 @@ load_dotenv()
 
 
 # ==========================================
-# 2. 定义工具
+# 2. 初始化 Qwen
 # ==========================================
 
-@tool
-def get_python_environment() -> str:
-    """查询当前 Python 版本和操作系统信息。"""
+# qwen3.x 系列默认开启思考（reasoning）。实测同一问题：
+#   开思考 2.4s / 987 token，关思考 0.5s / 807 token，延迟差 5 倍。
+# 本项目的工具调用意图都很明确，默认关闭思考，可用环境变量 QWEN_ENABLE_THINKING=true 打开做对比。
+ENABLE_THINKING = os.getenv("QWEN_ENABLE_THINKING", "false").strip().lower() in ("1", "true", "yes")
 
-    python_version = platform.python_version()
-    system_info = platform.platform()
-
-    return (
-        f"Python 版本：{python_version}\n"
-        f"操作系统：{system_info}"
-    )
-
-
-@tool
-def search_knowledge_base(query: str) -> str:
-    """检索 DevMate 本地技术知识库，查找与技术问题相关的文档。"""
-
-    documents = search_documents(query, k=2)
-
-    if not documents:
-        return "知识库没有检索到相关内容。"
-
-    if isinstance(documents, str):
-        return documents
-
-    results = []
-
-    for doc in documents:
-
-        if hasattr(doc, "page_content"):
-            content = doc.page_content
-            source = doc.metadata.get("source", "未知来源")
-
-            results.append(
-                f"来源：{source}\n内容：{content}"
-            )
-
-        else:
-            results.append(str(doc))
-
-    return "\n\n".join(results)
-
-
-# 注册工具
-tools = [
-    get_python_environment,
-    search_knowledge_base
-]
-
-
-# ==========================================
-# 3. 初始化 Qwen
-# ==========================================
-
-llm = ChatOpenAI(
-    model=os.getenv("DASHSCOPE_MODEL"),
+# 未绑定工具的原始模型；绑定在 build_graph 里做，方便测试时注入假模型
+chat_model = ChatOpenAI(
+    model=os.getenv("DASHSCOPE_MODEL", "qwen3.7-flash"),
     api_key=os.getenv("DASHSCOPE_API_KEY"),
     base_url=os.getenv("DASHSCOPE_BASE_URL"),
-    temperature=0.3
-).bind_tools(tools)
-
-
-# ==========================================
-# 4. 定义 LLM Node
-# ==========================================
-
-def llm_node(state: MessagesState):
-    """读取历史消息并调用 Qwen。"""
-
-    # 获取当前消息历史
-    messages = state["messages"]
-
-    # 系统提示词
-    system_prompt = SystemMessage(
-        content=(
-            "你是 DevMate，一个智能开发助手。"
-            "可以通过 Python 环境工具查询环境信息，"
-            "也可以通过本地知识库工具查询技术文档。"
-            "涉及本地知识库内容的问题，优先使用知识库工具。"
-            "请结合当前会话历史理解用户的问题。"
-            "回答应清晰、准确，不要虚构检索结果。"
-        )
-    )
-
-    # 在发送给模型的消息中加入系统提示词
-    model_messages = [system_prompt] + messages
-
-    # 调用模型
-    response = llm.invoke(model_messages)
-
-    # 返回模型消息
-    return {"messages": [response]}
-
-
-# ==========================================
-# 5. 构建工作流
-# ==========================================
-
-builder = StateGraph(MessagesState)
-
-builder.add_node("llm_node", llm_node)
-builder.add_node("tools", ToolNode(tools))
-
-builder.add_edge(START, "llm_node")
-
-builder.add_conditional_edges(
-    "llm_node",
-    tools_condition
+    temperature=0.3,
+    timeout=60,
+    max_retries=2,
+    extra_body={"enable_thinking": ENABLE_THINKING}
 )
 
-builder.add_edge("tools", "llm_node")
+# 兼容旧引用：需要“已绑定工具的模型”时用这个
+llm = chat_model.bind_tools(tools)
 
 
 # ==========================================
-# 6. 添加记忆机制并编译
+# 3. 定义 LLM Node
 # ==========================================
 
-# 使用内存保存工作流状态
-memory = MemorySaver()
+def make_llm_node(model):
+    """生成 llm 节点。把模型作为参数传入，测试时可以换成假模型，不产生真实调用。"""
 
-# 编译时加入 Checkpointer
-devmate_graph = builder.compile(
-    checkpointer=memory
-)
+    bound_model = model.bind_tools(tools)
+
+    def llm_node(state: MessagesState):
+        """读取历史消息并调用模型，把回答追加到 State。"""
+
+        system_message = SystemMessage(content=SYSTEM_PROMPT)
+
+        # 系统提示词只在本轮请求中拼接，不写入历史，避免重复累积
+        model_messages = [system_message] + state["messages"]
+
+        try:
+            response = bound_model.invoke(model_messages)
+        except Exception as error:
+            # 模型调用失败时返回可读的错误消息，不让整个工作流崩溃
+            response = AIMessage(content=f"模型调用失败：{error}")
+
+        return {"messages": [response]}
+
+    return llm_node
 
 
 # ==========================================
-# 7. 提供统一调用接口
+# 4. 构建工作流
 # ==========================================
 
-def invoke_devmate(
-    question: str,
-    thread_id: str = "default"
-) -> str:
-    """接收问题并在指定会话中执行工作流。"""
+def build_graph(model=None, checkpointer=None):
+    """构建 DevMate 工作流图。
 
-    # 只传入本轮新问题
+    参数：
+        model：对话模型，默认用模块级 chat_model；测试时可注入假模型（不会产生真实调用）
+        checkpointer：会话记忆。默认新建 MemorySaver；传 False 表示不要记忆
+                     （历史由外部存储提供时用，例如 FastAPI 的 SQLite 会话表）
+
+    返回：编译好的 StateGraph
+    """
+
+    builder = StateGraph(MessagesState)
+
+    builder.add_node("llm_node", make_llm_node(model or chat_model))
+    builder.add_node("tools", ToolNode(tools))
+
+    builder.add_edge(START, "llm_node")
+
+    # 模型要调用工具就走 tools 节点，否则直接结束
+    builder.add_conditional_edges("llm_node", tools_condition)
+
+    # 工具执行完回到模型，继续判断是否还需要调用工具
+    builder.add_edge("tools", "llm_node")
+
+    if checkpointer is False:
+        return builder.compile()
+    return builder.compile(checkpointer=checkpointer or MemorySaver())
+
+
+# ==========================================
+# 5. 编译默认工作流（内存记忆，进程结束即清空）
+# ==========================================
+
+devmate_graph = build_graph()
+
+
+# ==========================================
+# 6. 提供统一调用接口
+# ==========================================
+
+def invoke_devmate(question: str, thread_id: str = "default") -> str:
+    """在指定会话中执行一次完整的“提问 → 工具 → 回答”流程。"""
+
+    # 只传入本轮新问题，历史由 checkpointer 按 thread_id 自动读取
     input_state = {
-        "messages": [
-            HumanMessage(content=question)
-        ]
+        "messages": [HumanMessage(content=question)]
     }
 
-    # 指定会话 ID
     config = {
-        "configurable": {
-            "thread_id": thread_id
-        }
+        "configurable": {"thread_id": thread_id}
     }
 
-    # 执行工作流，自动读取并保存历史状态
-    result = devmate_graph.invoke(
-        input_state,
-        config=config
-    )
+    result = devmate_graph.invoke(input_state, config=config)
 
-    # 返回最后一条模型消息
     return result["messages"][-1].content

@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ENV_FILE = ROOT / ".env"
 
 DEFAULT_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
-DEFAULT_MODEL = "qwen-plus"
+DEFAULT_MODEL = "qwen3.7-flash"
 
 # 把 .env 的键值对读入 os.environ；默认不覆盖系统里已有的同名变量
 load_dotenv(ENV_FILE)

@@ -28,7 +28,11 @@ def create_embeddings():
        model="qwen3.7-text-embedding",  # 指定向量模型
         api_key=api_key,            # 使用百炼 API Key
         base_url=base_url,           # 使用百炼兼容接口地址
-        check_embedding_ctx_length=False
+        check_embedding_ctx_length=False,
+        # 百炼 embedding 接口单次最多接受 20 条文本，
+        # 超过会返回 400 InvalidParameter: batch size is invalid
+        chunk_size=10,
+        max_retries=3
     )
 
     return embeddings
