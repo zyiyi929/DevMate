@@ -5,7 +5,7 @@
 
 > **当前进度（截至 2026-12-12）**：Agent 主流程、评测体系、HTTP 接口层、自动化测试均已完成。
 > 已落地：多轮对话 · Python 环境查询 · 本地知识库检索 · 项目结构查看 · 代码关键字搜索 · 文件内容读取 ·
-> AST 符号查找与调用点查询 · FastAPI 接口（SSE 流式 + SQLite 会话）· 89 个离线测试 ·
+> AST 符号查找与调用点查询 · FastAPI 接口（SSE 流式 + SQLite 会话）· 知识库运行时上传（增量入库）· 111 个离线测试 ·
 > **80 题评测集（48 检索 + 32 工具，含 36 道难样本）+ 片段级指标 + 三次采样稳定性 + 消融实验**。
 > 完整需求与六阶段规划见 `项目说明.txt`，阶段记录见 `过程记录/`，评测方法见 `docs/评测说明.md`。
 
@@ -19,6 +19,7 @@
 | 这个项目的目录结构是什么样的？ | 输出带缩进的目录树 | `list_project_structure` |
 | `MemorySaver` 在哪个文件里？ | 全文搜索并返回「文件:行号: 内容」 | `search_code` |
 | 把 `workflow.py` 第 60–80 行读出来 | 按行读取并带行号返回 | `read_file` |
+| 想让它查自己那份笔记 | 页面上传 `.md`/`.txt`，增量入库后立刻可检索 | `/documents` + `rag/ingest.py` |
 
 关键点：**用哪个工具是模型自己判断的**，不是代码里写死的分支。
 工作流节点为 `llm_node → (条件边) → tools → 回 llm_node`，直到模型不再需要工具才结束。
@@ -37,6 +38,10 @@ Copy-Item .env.example .env      # 打开 .env，填入自己的百炼 API Key
 ```powershell
 python build_knowledge_base.py   # 读文档 → 切分 → 向量化 → 写入 Chroma，并做一次检索自检
 ```
+
+这一步只在首次运行（或想全量重建）时需要。之后**加文档不必重建**：把 `.md` / `.txt` 放进
+`data/documents/`，或直接在页面上传——上传走增量接口，只嵌入这一份文件，
+不会把库里已有的两百多个片段重新算一遍。详见下方「五之三、知识库怎么加内容」。
 
 然后：
 
@@ -75,7 +80,7 @@ DevMate/
 │   └── index.html                # 单文件聊天界面（原生 JS + SSE，无需构建）
 │
 ├── api/                          # HTTP 接口层（FastAPI）
-│   ├── app.py                    # 路由：/health /chat /chat/stream /sessions
+│   ├── app.py                    # 路由：/health /chat /chat/stream /sessions /documents
 │   ├── service.py                # 工作流 + 会话存储的粘合层
 │   └── store.py                  # SQLite 会话与消息表（替代 MemorySaver）
 │
@@ -83,10 +88,11 @@ DevMate/
 │   ├── test_tools.py             # 工具行为与安全边界
 │   ├── test_code_index.py        # AST 索引：定义、跨文件调用、脏文件容错
 │   ├── test_rag_offline.py       # 文档加载与切分
+│   ├── test_ingest.py            # 知识库增量入库：覆盖、删除、文件名收敛
 │   ├── test_workflow_graph.py    # 图编排（注入假模型）
 │   ├── test_metrics.py           # 评测指标算法
 │   ├── test_store.py             # SQLite 会话存储
-│   └── test_api.py               # 接口与 SSE 事件格式
+│   └── test_api.py               # 接口、SSE 事件格式、文档上传
 │
 ├── src/project/
 │   ├── tools.py                  # 全部工具的唯一来源（7 个工具 + 系统提示词）
@@ -100,7 +106,8 @@ DevMate/
 │   ├── document_loader.py        # 文档加载
 │   ├── text_splitter.py          # 文本切分（200 字 / 30 重叠）
 │   ├── embedding.py              # Embedding 模型
-│   ├── vector_store.py           # Chroma 建库（重建前会清空旧 collection）
+│   ├── vector_store.py           # Chroma 建库（全量重建：先清空旧 collection）
+│   ├── ingest.py                 # 增量入库（上传：只嵌入这一份，不重建）
 │   ├── retrieval.py              # 相似度检索
 │   └── rag_chain.py              # 独立 RAG 问答链（不经过 Agent，便于对比）
 │
@@ -203,18 +210,54 @@ uvicorn api.app:app --reload --port 8000
 | `GET` | `/sessions` | 会话列表（含消息数、更新时间） |
 | `GET` | `/sessions/{thread_id}` | 某会话的全部消息 |
 | `DELETE` | `/sessions/{thread_id}` | 删除会话（消息级联删除） |
+| `POST` | `/documents` | 上传 `.md` / `.txt`（multipart），切分后**增量**入库；同名覆盖旧版本 |
+| `GET` | `/documents` | 知识库文档清单：文件名、片段数、内置还是上传 |
+| `DELETE` | `/documents?source=...` | 按 source 移除该文档的全部片段 |
 
-三个设计决定：
+四个设计决定：
 
 1. **用 SQLite 替代 `MemorySaver`**：历史存 `data/sessions.db`，进程重启后仍能续聊；图用
    `build_graph(checkpointer=False)`，历史由 `MessageStore` 提供，避免"内存记忆 + 数据库"两份状态打架。
 2. **SSE 不只推最终答案，还推 `step` 事件**：Agent 调工具那几秒是黑盒，实测首个 token 要 2.8 秒，
    期间前端只能干等。把工具执行也推出去，用户至少知道"正在看目录结构"。
 3. **`/health` 绝不调模型**：探活接口如果每次都烧 token，上线就是事故。
+4. **上传与建库分成两条路**：建库脚本是全量重建，上传接口只嵌入这一份文件。
+   加一篇 5 KB 文档却要把 266 个片段重算一遍，是纯浪费额度，也慢。
 
 实测（`qwen3.7-flash`，关思考）：一次带 `list_project_structure` 的问答，服务端首字 **2.78 s**、总计 **3.48 s**；
 同一次请求客户端观测到 4.56 s / 5.26 s——**中间约 1.8 s 没找到原因**（怀疑本地传输或线程池调度）。
 这条差异如实记在 `docs/接口说明.md`，不当作测量误差糊过去。
+
+## 五之三、知识库怎么加内容
+
+知识库不是写死的 11 篇。三种加法，从轻到重：
+
+**① 页面上传（推荐）**：打开 `http://127.0.0.1:8000`，点右上角「知识库」→ 选文件或拖进去。
+上传后立刻可检索，不用重启服务；同名文件再传一次按覆盖处理，不会留下两份。
+
+**② 调接口**：
+
+```powershell
+curl -X POST http://127.0.0.1:8000/documents -F "file=@D:\notes\fastapi_basics.md"
+# {"source":"upload://fastapi_basics.md","filename":"fastapi_basics.md","chunks":14,"replaced":0,"total_chunks":280}
+
+curl http://127.0.0.1:8000/documents                                      # 看清单
+curl -X DELETE "http://127.0.0.1:8000/documents?source=upload://fastapi_basics.md"
+```
+
+**③ 放进语料目录 + 全量重建**：把文件丢到 `data/documents/`，再跑 `python build_knowledge_base.py`。
+适合批量换语料；代价是所有片段重新嵌入，篇数多时明显比前两种慢、也更费额度。
+
+几条边界：
+
+| 项 | 限制 | 为什么 |
+|---|---|---|
+| 格式 | `.md` / `.txt`，UTF-8 | 加载器就是纯文本，PDF/Word 是二进制，直接解码就会失败；要支持得先接 pypdf/docx 解析 |
+| 单文件 | ≤ 2 MB | 纯文本技术文档远超这个量级，再大基本是选错文件 |
+| 文件名 | 只取最后一段，截断到 80 字 | 上传接口拿到的是客户端给的名字，可能带 `../`，不收敛等于把写权限交出去 |
+| source | 上传的一律为 `upload://<文件名>` | 和内置文档的绝对路径区分开，同名也不会覆盖 `data/documents/` 里的原件 |
+| 生效范围 | 立刻生效，无需重启 | 检索每次请求都重新连 collection，写入即被看到 |
+| 持久性 | 上传内容只进向量库，**原文不落盘** | 重跑 `build_knowledge_base.py` 会清空 collection，上传的文档要重传；要长期保留得把原文存到 `data/uploads/` 并纳入建库流程 |
 
 ## 六、工作流结构
 
@@ -236,7 +279,7 @@ graph TD;
 ## 六之二、自动化测试
 
 ```powershell
-pytest                    # 89 个离线用例，约 12 秒，零 API 费用
+pytest                    # 111 个离线用例，约 18 秒，零 API 费用
 pytest -m network         # 需要真实调用模型/Embedding 的用例（默认不跑）
 ```
 
@@ -245,15 +288,16 @@ pytest -m network         # 需要真实调用模型/Embedding 的用例（默�
 | `tests/test_tools.py` | 7 个工具的返回值、边界、越界拦截、AST 工具、代码根目录解析 | 33 |
 | `tests/test_code_index.py` | AST 索引：定义定位、跨文件调用、语法错误容错 | 10 |
 | `tests/test_rag_offline.py` | 文档加载、chunk 切分与 `chunk_size` 单调性 | 6 |
+| `tests/test_ingest.py` | 增量入库：同名覆盖不重复、按 source 删除、路径穿越与超长文件名收敛 | 12 |
 | `tests/test_workflow_graph.py` | 图编排：工具路由、ToolNode 真实执行、跨轮记忆、会话隔离、异常兜底 | 9 |
 | `tests/test_metrics.py` | 指标计算：hit@k、MRR、准确率、稳定率、403 剔除 | 7 |
 | `tests/test_store.py` | SQLite：会话隔离、历史截断、级联删除、重开文件仍在 | 8 |
-| `tests/test_api.py` | 路由、SSE 事件格式（step/token/done/error）、404/422/500、演示页 | 16 |
+| `tests/test_api.py` | 路由、SSE 事件格式（step/token/done/error）、404/422/500、演示页、文档上传/删除 | 26 |
 
 两个设计要点：
 
 1. **工具测试用 `tmp_path` 造假项目**（`monkeypatch` 掉 `PROJECT_ROOT`），不依赖真实仓库内容，改代码不会误红。
-2. **做了一个变异检查**：把 `_resolve_path` 的越界校验改成 `if False`，5 个用例立刻失败；还原后 89 个全绿。
+2. **做了一个变异检查**：把 `_resolve_path` 的越界校验改成 `if False`，5 个用例立刻失败；还原后 111 个全绿。
    这说明用例真的在守行为，不是摆设。
 
 ## 七、环境变量
@@ -290,7 +334,7 @@ Embedding 模型在 `rag/embedding.py` 中指定（当前 `qwen3.7-text-embeddin
 | 6 | 评测体系：评测集 + 检索/工具/回答三层指标 + 消融实验 | 已完成 | `docs/评测说明.md`、`reports/` |
 | 9 | FastAPI 接口层 + SSE 流式 + SQLite 会话 | 已完成 | `api/`、`docs/接口说明.md` |
 | 10 | AST 符号索引：查定义 / 查调用点 | 已完成 | `src/project/code_index.py` |
-| 8 | pytest 自动化测试（89 个离线用例，零 API 费用） | 已完成 | `tests/`、`docs/测试说明.md` |
+| 8 | pytest 自动化测试（111 个离线用例，零 API 费用） | 已完成 | `tests/`、`docs/测试说明.md` |
 | — | 演示材料与 GitHub 展示整理 | 进行中 | — |
 
 > 说明：`项目说明.txt` 的六阶段是**目标规划**，`过程记录/` 的编号是**实际开发顺序**（中间拆出了多轮对话、RAG 两阶段）。
