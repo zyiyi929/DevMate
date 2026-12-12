@@ -7,13 +7,15 @@ import time
 import uuid
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from rag import CHROMA_DIR, PROJECT_ROOT
+from rag import ingest as knowledge
+from rag.retrieval import load_vector_store
 
 from .service import ChatService
 from .store import MessageStore
@@ -49,10 +51,11 @@ class ChatResponse(BaseModel):
 # 2. 应用工厂
 # ==========================================
 
-def create_app(service=None, store=None) -> FastAPI:
+def create_app(service=None, store=None, vector_store=None) -> FastAPI:
     """构建 FastAPI 应用。
 
-    service / store 可注入——接口层测试时传入假服务，就不需要真实模型和向量库。
+    service / store / vector_store 可注入——接口层测试时传入假实现，
+    就不需要真实模型、真实 Embedding 与既有的向量库目录。
     """
 
     store = store or MessageStore(os.getenv("DEVMATE_DB", DEFAULT_DB))
@@ -74,6 +77,13 @@ def create_app(service=None, store=None) -> FastAPI:
 
     app.state.store = store
     app.state.service = service
+    # 惰性创建：只有真正读写知识库时才连 Chroma，探活与对话都不该被它拖住
+    app.state.vector_store = vector_store
+
+    def vector_store_or_init():
+        if app.state.vector_store is None:
+            app.state.vector_store = load_vector_store()
+        return app.state.vector_store
 
     # ---------- 演示界面 ----------
 
@@ -93,14 +103,23 @@ def create_app(service=None, store=None) -> FastAPI:
 
         kb = {"collection": DEFAULT_COLLECTION, "path": str(CHROMA_DIR), "chunks": None, "error": ""}
 
-        try:
-            import chromadb
+        injected = app.state.vector_store
 
-            client = chromadb.PersistentClient(path=str(CHROMA_DIR))
-            names = [item.name for item in client.list_collections()]
-            kb["chunks"] = client.get_collection(DEFAULT_COLLECTION).count() if DEFAULT_COLLECTION in names else 0
-        except Exception as error:  # 向量库没建好也要能探活
-            kb["error"] = str(error)
+        if injected is not None:
+            # 注入了向量库时以它为准，否则 /health 与 /documents 会出现两套数字
+            try:
+                kb["chunks"] = knowledge.count_chunks(injected)
+            except Exception as error:
+                kb["error"] = str(error)
+        else:
+            try:
+                import chromadb
+
+                client = chromadb.PersistentClient(path=str(CHROMA_DIR))
+                names = [item.name for item in client.list_collections()]
+                kb["chunks"] = client.get_collection(DEFAULT_COLLECTION).count() if DEFAULT_COLLECTION in names else 0
+            except Exception as error:  # 向量库没建好也要能探活
+                kb["error"] = str(error)
 
         return {
             "status": "ok",
@@ -110,6 +129,65 @@ def create_app(service=None, store=None) -> FastAPI:
             "knowledge_base": kb,
             "sessions": len(store.list_sessions()),
         }
+
+    # ---------- 知识库维护 ----------
+    #
+    # 建库脚本 build_knowledge_base.py 是全量重建（删 collection 重写），
+    # 这里走另一条路：只处理这一份文件，其余片段不动。加一篇文档不该重嵌两百多个片段。
+
+    @app.post("/documents")
+    async def upload_document(file: UploadFile = File(...)):
+        """上传 .md / .txt，切分后增量写入向量库；同名文件按覆盖处理。"""
+
+        raw = await file.read()
+
+        if not raw:
+            raise HTTPException(status_code=400, detail="文件为空")
+
+        if len(raw) > knowledge.MAX_UPLOAD_BYTES:
+            limit = knowledge.MAX_UPLOAD_BYTES // 1024 // 1024
+            raise HTTPException(status_code=413, detail=f"文件超过 {limit} MB 上限")
+
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            # PDF / Word 是二进制，解码就会失败。在这里拦住，比让二进制进切分器好定位得多
+            raise HTTPException(
+                status_code=400,
+                detail="文件不是 UTF-8 纯文本；PDF / Word 请先转成 .md 或 .txt",
+            )
+
+        try:
+            knowledge.sanitize_filename(file.filename)  # 先单独校验名字，把 415 和 400 区分开
+        except ValueError as error:
+            raise HTTPException(status_code=415, detail=str(error))
+
+        try:
+            return knowledge.ingest_text(vector_store_or_init(), file.filename, text)
+        except ValueError as error:
+            raise HTTPException(status_code=400, detail=str(error))
+        except Exception as error:
+            # Embedding 失败（额度耗尽 / 网络不通）要让调用方看到真实原因，不能只说"上传失败"
+            raise HTTPException(status_code=502, detail=f"写入向量库失败：{error}")
+
+    @app.get("/documents")
+    def list_documents():
+        try:
+            return knowledge.list_documents(vector_store_or_init())
+        except Exception as error:
+            raise HTTPException(status_code=503, detail=f"向量库不可用：{error}")
+
+    @app.delete("/documents")
+    def delete_document(source: str):
+        try:
+            removed = knowledge.delete_document(vector_store_or_init(), source)
+        except ValueError as error:
+            raise HTTPException(status_code=400, detail=str(error))
+
+        if not removed:
+            raise HTTPException(status_code=404, detail=f"知识库里没有这份文档：{source}")
+
+        return {"deleted": source, "chunks": removed}
 
     # ---------- 对话 ----------
 

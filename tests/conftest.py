@@ -1,10 +1,14 @@
 # tests/conftest.py
-# 让 tests/ 能导入 src.project 与 rag，并提供隔离的假项目目录。
+# 让 tests/ 能导入 src.project 与 rag，并提供隔离的假项目目录 / 假向量库。
 
+import os
 import sys
 from pathlib import Path
 
 import pytest
+
+# Chroma 默认会发匿名使用统计，测试环境关掉，避免离线跑测试时卡在网络
+os.environ.setdefault("ANONYMIZED_TELEMETRY", "False")
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -51,3 +55,37 @@ def sandbox(tmp_path, monkeypatch):
     monkeypatch.setattr(tools, "PROJECT_ROOT", root)
 
     return root
+
+
+class FakeEmbeddings:
+    """确定性假向量：不联网、同一文本得到同一向量、不同文本向量不同。
+
+    只需要满足 Embeddings 接口（embed_documents / embed_query），
+    就能让 Chroma 在本地临时目录里真正跑起来——入库、统计、删除都是真实行为，
+    唯一被替换掉的是"把文字变成向量"那一步。
+    """
+
+    size = 12
+
+    def _vector(self, text):
+        seed = sum((index + 1) * ord(char) for index, char in enumerate(text)) or 1
+        return [((seed * (k + 3)) % 101) / 101.0 for k in range(self.size)]
+
+    def embed_documents(self, texts):
+        return [self._vector(text) for text in texts]
+
+    def embed_query(self, text):
+        return self._vector(text)
+
+
+@pytest.fixture
+def vector_store(tmp_path):
+    """临时向量库：每个测试一份，互不干扰，不碰仓库里的 data/chroma_db。"""
+
+    from langchain_chroma import Chroma
+
+    return Chroma(
+        collection_name="devmate_test",
+        embedding_function=FakeEmbeddings(),
+        persist_directory=str(tmp_path / "chroma_test"),
+    )

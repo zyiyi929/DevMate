@@ -3,13 +3,12 @@
 
 from pathlib import Path
 
-from pathlib import Path
-
 import pytest
 from fastapi.testclient import TestClient
 
 from api.app import create_app
 from api.store import MessageStore
+from rag import ingest
 
 
 class FakeService:
@@ -52,9 +51,9 @@ class BrokenService(FakeService):
 
 
 @pytest.fixture
-def client(tmp_path):
+def client(tmp_path, vector_store):
     store = MessageStore(tmp_path / "api.db")
-    app = create_app(service=FakeService(), store=store)
+    app = create_app(service=FakeService(), store=store, vector_store=vector_store)
     with TestClient(app) as test_client:
         test_client.store = store
         yield test_client
@@ -243,3 +242,165 @@ def test_health_reports_code_root(client):
     body = client.get("/health").json()
 
     assert Path(body["code_root"]).is_dir()
+
+
+# ==========================================
+# 10. 知识库上传 / 列表 / 删除
+# ==========================================
+
+def upload(client, name, content, mime="text/markdown"):
+    return client.post("/documents", files={"file": (name, content, mime)})
+
+
+def test_upload_document_adds_chunks(client):
+    response = upload(client, "guide.md", b"# Guide\n\nbody text")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["source"] == "upload://guide.md"
+    assert body["chunks"] >= 1
+    assert body["total_chunks"] == body["chunks"]
+
+
+def test_uploaded_document_is_listed(client):
+    upload(client, "guide.md", b"# Guide\n\nbody text")
+
+    body = client.get("/documents").json()
+
+    assert body["total_documents"] == 1
+    assert body["documents"][0]["title"] == "guide.md"
+    assert body["documents"][0]["origin"] == "upload"
+
+
+def test_upload_same_name_replaces(client):
+    first = upload(client, "g.md", b"# one\n\nbody").json()
+    second = upload(client, "g.md", b"# two\n\nbody").json()
+
+    assert second["replaced"] == first["chunks"]
+    assert client.get("/documents").json()["total_documents"] == 1
+
+
+def test_upload_rejects_unsupported_suffix(client):
+    response = upload(client, "manual.pdf", b"%PDF-1.4", "application/pdf")
+
+    assert response.status_code == 415
+    assert ".md" in response.json()["detail"]
+
+
+def test_upload_rejects_empty_file(client):
+    assert upload(client, "empty.md", b"").status_code == 400
+
+
+def test_upload_rejects_non_utf8(client):
+    response = upload(client, "gbk.md", "中文".encode("gbk"))
+
+    assert response.status_code == 400
+    assert "UTF-8" in response.json()["detail"]
+
+
+def test_upload_rejects_oversized_file(client):
+    big = b"a" * (ingest.MAX_UPLOAD_BYTES + 1)
+
+    assert upload(client, "big.md", big).status_code == 413
+
+
+def test_delete_document_removes_it(client):
+    upload(client, "g.md", b"# one\n\nbody")
+
+    response = client.delete("/documents", params={"source": "upload://g.md"})
+
+    assert response.status_code == 200
+    assert client.get("/documents").json()["total_documents"] == 0
+
+
+def test_delete_missing_document_returns_404(client):
+    response = client.delete("/documents", params={"source": "upload://nope.md"})
+
+    assert response.status_code == 404
+
+
+def test_health_counts_injected_vector_store(client):
+    upload(client, "g.md", b"# one\n\nbody")
+
+    assert client.get("/health").json()["knowledge_base"]["chunks"] == 1
+
+
+# ==========================================
+# 10. 知识库上传 / 列表 / 删除
+# ==========================================
+
+def upload(client, name, content, mime="text/markdown"):
+    return client.post("/documents", files={"file": (name, content, mime)})
+
+
+def test_upload_document_adds_chunks(client):
+    response = upload(client, "guide.md", b"# Guide\n\nbody text")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["source"] == "upload://guide.md"
+    assert body["chunks"] >= 1
+    assert body["total_chunks"] == body["chunks"]
+
+
+def test_uploaded_document_is_listed(client):
+    upload(client, "guide.md", b"# Guide\n\nbody text")
+
+    body = client.get("/documents").json()
+
+    assert body["total_documents"] == 1
+    assert body["documents"][0]["title"] == "guide.md"
+    assert body["documents"][0]["origin"] == "upload"
+
+
+def test_upload_same_name_replaces(client):
+    first = upload(client, "g.md", b"# one\n\nbody").json()
+    second = upload(client, "g.md", b"# two\n\nbody").json()
+
+    assert second["replaced"] == first["chunks"]
+    assert client.get("/documents").json()["total_documents"] == 1
+
+
+def test_upload_rejects_unsupported_suffix(client):
+    response = upload(client, "manual.pdf", b"%PDF-1.4", "application/pdf")
+
+    assert response.status_code == 415
+    assert ".md" in response.json()["detail"]
+
+
+def test_upload_rejects_empty_file(client):
+    assert upload(client, "empty.md", b"").status_code == 400
+
+
+def test_upload_rejects_non_utf8(client):
+    response = upload(client, "gbk.md", "中文".encode("gbk"))
+
+    assert response.status_code == 400
+    assert "UTF-8" in response.json()["detail"]
+
+
+def test_upload_rejects_oversized_file(client):
+    big = b"a" * (ingest.MAX_UPLOAD_BYTES + 1)
+
+    assert upload(client, "big.md", big).status_code == 413
+
+
+def test_delete_document_removes_it(client):
+    upload(client, "g.md", b"# one\n\nbody")
+
+    response = client.delete("/documents", params={"source": "upload://g.md"})
+
+    assert response.status_code == 200
+    assert client.get("/documents").json()["total_documents"] == 0
+
+
+def test_delete_missing_document_returns_404(client):
+    response = client.delete("/documents", params={"source": "upload://nope.md"})
+
+    assert response.status_code == 404
+
+
+def test_health_counts_injected_vector_store(client):
+    upload(client, "g.md", b"# one\n\nbody")
+
+    assert client.get("/health").json()["knowledge_base"]["chunks"] == 1

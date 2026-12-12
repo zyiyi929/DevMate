@@ -590,6 +590,143 @@
   ::-webkit-scrollbar-thumb { background: rgba(236, 233, 228, 0.13); }
   ::-webkit-scrollbar-thumb:hover { background: rgba(236, 233, 228, 0.22); }
 
+  /* ---------- 知识库抽屉 ---------- */
+
+  .topbar-right { display: flex; align-items: center; gap: 10px; }
+
+  .kb-open {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    color: var(--ink-dim);
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    padding: 5px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s, background 0.2s;
+  }
+  .kb-open:hover { color: var(--amber); border-color: var(--amber); background: var(--amber-soft); }
+
+  .kb-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(6, 6, 8, 0.62);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    transition: opacity 0.18s ease;
+  }
+  .kb-backdrop[hidden] { display: none; }
+  .kb-backdrop.open { opacity: 1; }
+
+  .kb-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 41;
+    width: min(420px, 92vw);
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-soft);
+    border-left: 1px solid var(--line-strong);
+    transform: translateX(100%);
+    transition: transform 0.22s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  .kb-drawer[hidden] { display: none; }
+  .kb-drawer.open { transform: translateX(0); }
+
+  .kb-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 22px 22px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .kb-eyebrow {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--amber);
+  }
+  .kb-title { margin-top: 4px; font-size: 17px; font-weight: 600; }
+  .kb-title span { font-family: var(--mono); font-size: 11px; font-weight: 400; color: var(--ink-faint); }
+  .kb-close {
+    width: 26px;
+    height: 26px;
+    line-height: 1;
+    font-size: 15px;
+    color: var(--ink-dim);
+    background: transparent;
+    border: 1px solid var(--line);
+    cursor: pointer;
+  }
+  .kb-close:hover { color: var(--red); border-color: var(--red); }
+
+  .kb-drop {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 16px 22px;
+    padding: 18px 16px;
+    text-align: center;
+    border: 1px dashed var(--line-strong);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .kb-drop:hover, .kb-drop.hot { border-color: var(--amber); background: var(--amber-soft); }
+  .kb-drop-main { font-size: 13.5px; color: var(--ink); }
+  .kb-drop-sub { font-family: var(--mono); font-size: 10.5px; line-height: 1.65; color: var(--ink-faint); }
+
+  .kb-list { flex: 1 1 auto; overflow-y: auto; padding: 0 22px 8px; }
+  .kb-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .kb-row-main { flex: 1 1 auto; min-width: 0; }
+  .kb-row-name {
+    font-size: 13px;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kb-row-meta { font-family: var(--mono); font-size: 10.5px; color: var(--ink-faint); }
+  .kb-tag {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--ink-faint);
+    border: 1px solid var(--line);
+    padding: 1px 5px;
+  }
+  .kb-del {
+    width: 22px;
+    height: 22px;
+    line-height: 1;
+    font-size: 13px;
+    color: var(--ink-faint);
+    background: transparent;
+    border: 1px solid var(--line);
+    cursor: pointer;
+  }
+  .kb-del:hover { color: var(--red); border-color: var(--red); }
+  .kb-empty { padding: 18px 0; font-size: 12.5px; color: var(--ink-faint); }
+
+  .kb-foot {
+    padding: 12px 22px;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.65;
+    color: var(--ink-faint);
+  }
+
   @media (max-width: 880px) {
     .shell { grid-template-columns: 1fr; }
     .rail { display: none; }
@@ -634,10 +771,13 @@
         当前会话
         <b id="threadLabel">未开始</b>
       </div>
-      <div class="badges" id="badges">
-        <span class="badge">模型 <b>—</b></span>
-        <span class="badge">知识库 <b>—</b></span>
-        <span class="badge">会话 <b>—</b></span>
+      <div class="topbar-right">
+        <div class="badges" id="badges">
+          <span class="badge">模型 <b>—</b></span>
+          <span class="badge">知识库 <b>—</b></span>
+          <span class="badge">会话 <b>—</b></span>
+        </div>
+        <button class="kb-open" id="kbOpen" title="查看 / 上传知识库文档">知识库</button>
       </div>
     </header>
 
@@ -667,6 +807,27 @@
     </footer>
   </main>
 </div>
+
+<div class="kb-backdrop" id="kbBackdrop" hidden></div>
+
+<aside class="kb-drawer" id="kbDrawer" hidden aria-label="知识库">
+  <div class="kb-head">
+    <div>
+      <div class="kb-eyebrow">Knowledge base</div>
+      <div class="kb-title">知识库 <span id="kbCount">—</span></div>
+    </div>
+    <button class="kb-close" id="kbClose" title="关闭">×</button>
+  </div>
+
+  <label class="kb-drop" id="kbDrop">
+    <input type="file" id="kbFile" accept=".md,.txt" hidden />
+    <span class="kb-drop-main">选择 .md / .txt 文件，或直接拖进来</span>
+    <span class="kb-drop-sub">单文件 ≤ 2 MB · 只嵌入这一份，不重建全库</span>
+  </label>
+
+  <div class="kb-list" id="kbList"></div>
+  <div class="kb-foot" id="kbFoot">上传后立刻可检索，无需重启服务</div>
+</aside>
 
 <script>
 (() => {
@@ -821,6 +982,133 @@
         <span class="badge">思考链 <b>${esc(data.thinking)}</b></span>`;
     } catch (error) {
       box.innerHTML = `<div><span class="dot bad"></span>服务不可达</div>`;
+    }
+  }
+
+  /* ---------- 知识库 ---------- */
+
+  const kbDrawer = el("kbDrawer");
+  const kbBackdrop = el("kbBackdrop");
+  const kbFoot = el("kbFoot");
+
+  function openKb() {
+    kbBackdrop.hidden = false;
+    kbDrawer.hidden = false;
+    requestAnimationFrame(() => {
+      kbBackdrop.classList.add("open");
+      kbDrawer.classList.add("open");
+    });
+    kbFoot.textContent = "上传后立刻可检索，无需重启服务";
+    loadKb();
+  }
+
+  function closeKb() {
+    kbBackdrop.classList.remove("open");
+    kbDrawer.classList.remove("open");
+    setTimeout(() => {
+      kbBackdrop.hidden = true;
+      kbDrawer.hidden = true;
+    }, 200);
+  }
+
+  async function loadKb() {
+    const box = el("kbList");
+    box.innerHTML = `<div class="kb-empty">读取中…</div>`;
+
+    try {
+      const res = await fetch("/documents");
+      const data = await res.json();
+
+      if (!res.ok) {
+        box.innerHTML = `<div class="kb-empty">读取失败：${esc(data.detail || res.status)}</div>`;
+        return;
+      }
+
+      el("kbCount").textContent = `${data.total_documents} 篇 · ${data.total_chunks} 片段`;
+
+      if (!data.documents.length) {
+        box.innerHTML = `<div class="kb-empty">知识库是空的，上传一份 .md 或 .txt 试试。</div>`;
+        return;
+      }
+
+      box.innerHTML = "";
+
+      data.documents.forEach((doc) => {
+        const row = document.createElement("div");
+        row.className = "kb-row";
+        row.innerHTML = `
+          <div class="kb-row-main">
+            <div class="kb-row-name" title="${esc(doc.source)}">${esc(doc.title)}</div>
+            <div class="kb-row-meta">${doc.chunks} 片段 · ${doc.origin === "upload" ? "上传" : "内置"}</div>
+          </div>
+          ${doc.origin === "upload"
+            ? `<button class="kb-del" title="从知识库移除">×</button>`
+            : `<span class="kb-tag">内置</span>`}`;
+
+        const removeBtn = row.querySelector(".kb-del");
+
+        if (removeBtn) {
+          removeBtn.onclick = async () => {
+            removeBtn.disabled = true;
+            const res2 = await fetch(`/documents?source=${encodeURIComponent(doc.source)}`, { method: "DELETE" });
+            const data2 = await res2.json().catch(() => ({}));
+
+            if (!res2.ok) {
+              kbFoot.textContent = `删除失败：${data2.detail || res2.status}`;
+              removeBtn.disabled = false;
+              return;
+            }
+
+            kbFoot.textContent = `已移除 ${doc.title}（${data2.chunks} 片段）`;
+            loadKb();
+            loadHealth();
+          };
+        }
+
+        box.appendChild(row);
+      });
+    } catch (error) {
+      box.innerHTML = `<div class="kb-empty">读取失败：${esc(String(error.message || error))}</div>`;
+    }
+  }
+
+  async function uploadDoc(file) {
+    if (!file) return;
+
+    const name = file.name || "";
+    const dot = name.lastIndexOf(".");
+    const suffix = dot < 0 ? "" : name.slice(dot).toLowerCase();
+
+    if (suffix !== ".md" && suffix !== ".txt") {
+      kbFoot.textContent = `只支持 .md / .txt，收到 ${suffix || "无扩展名"}`;
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      kbFoot.textContent = "文件超过 2 MB 上限";
+      return;
+    }
+
+    kbFoot.textContent = `正在写入 ${name}…（要调一次 Embedding，几秒）`;
+
+    const form = new FormData();
+    form.append("file", file);
+
+    try {
+      const res = await fetch("/documents", { method: "POST", body: form });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        kbFoot.textContent = `上传失败：${data.detail || res.status}`;
+        return;
+      }
+
+      const replaced = data.replaced ? `，覆盖了旧版本的 ${data.replaced} 片段` : "";
+      kbFoot.textContent = `已写入 ${data.filename}：${data.chunks} 片段${replaced}，库内合计 ${data.total_chunks}`;
+      loadKb();
+      loadHealth();
+    } catch (error) {
+      kbFoot.textContent = `上传失败：${String(error.message || error)}`;
     }
   }
 
@@ -1052,6 +1340,28 @@
 
   /* ---------- 事件绑定 ---------- */
 
+  el("kbOpen").onclick = openKb;
+  el("kbClose").onclick = closeKb;
+  kbBackdrop.onclick = closeKb;
+
+  el("kbFile").addEventListener("change", (event) => {
+    uploadDoc(event.target.files && event.target.files[0]);
+    event.target.value = "";  // 清空后同一个文件才能再次选择
+  });
+
+  const kbDrop = el("kbDrop");
+  kbDrop.addEventListener("dragover", (event) => {
+    event.preventDefault();
+    kbDrop.classList.add("hot");
+  });
+  kbDrop.addEventListener("dragleave", () => kbDrop.classList.remove("hot"));
+  kbDrop.addEventListener("drop", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    kbDrop.classList.remove("hot");
+    uploadDoc(event.dataTransfer.files && event.dataTransfer.files[0]);
+  });
+
   sendBtn.onclick = send;
   el("newChat").onclick = () => {
     if (state.busy) return;
@@ -1068,6 +1378,11 @@
   });
 
   document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !kbDrawer.hidden) {
+      closeKb();
+      return;
+    }
+
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
       event.preventDefault();
       if (!state.busy) {
