@@ -317,7 +317,7 @@ pytest -m network         # 需要真实调用模型/Embedding 的用例（默�
 | `DASHSCOPE_BASE_URL` | 否 | `https://dashscope.aliyuncs.com/compatible-mode/v1` | 必须与 Key 所属地域一致，跨地域会 401 |
 | `DASHSCOPE_MODEL` | 否 | `qwen3.7-flash` | 对话模型 ID，改这一行即可换模型 |
 | `QWEN_ENABLE_THINKING` | 否 | `false` | 是否开启思考链。实测同一问题：开 2.4s/987 token，关 0.5s/807 token；本项目工具意图明确，默认关闭 |
-| `DEVMATE_PROJECT_ROOT` | 否 | 仓库自身 | **被分析**的代码库根目录。填了就能对着任意仓库提问，只读白名单以它为边界；向量库与 SQLite 仍在 DevMate 的 `data/` 下 |
+| `DEVMATE_PROJECT_ROOT` | 否 | 仓库自身 | **被分析**的代码库根目录。填了就能对着任意仓库提问，只读白名单以它为边界；向量库与 SQLite 仍在 DevMate 的 `data/` 下；改完需重启进程 |
 | `DEVMATE_DB` | 否 | `data/sessions.db` | SQLite 会话库路径 |
 
 当前默认用 `qwen-flash`（最低价档、支持工具调用）。原先的 `qwen3.7-plus` 免费额度用尽后返回

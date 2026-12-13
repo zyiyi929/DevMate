@@ -5,6 +5,7 @@
 import platform
 from pathlib import Path
 
+from dotenv import load_dotenv
 from langchain_core.tools import tool
 
 from rag import PROJECT_ROOT as DEVMATE_ROOT
@@ -18,8 +19,15 @@ from src.project.code_index import find_definitions
 # 1. 常量与安全边界
 # ==========================================
 
+# .env 必须在这里加载：下面的 PROJECT_ROOT 在**模块导入时**就固定了，
+# 而 workflow.py 里的 load_dotenv() 发生在 import tools 之后——
+# 过去把 DEVMATE_PROJECT_ROOT 写进 .env 是**静默失效**的，
+# 看起来配了、实际上还在分析本仓库。加载顺序决定它是可用的配置还是摆设。
+load_dotenv()
+
 # 被分析的代码库根目录：默认本仓库；设 DEVMATE_PROJECT_ROOT 可指向任意仓库。
 # 只读白名单、目录树、搜索、读文件都以此为边界。
+# 注意：这里只在导入时求值一次，改环境变量或 .env 后必须重启进程才生效。
 PROJECT_ROOT = resolve_code_root(DEVMATE_ROOT)
 
 # 遍历目录时跳过的目录（虚拟环境、版本库、缓存、向量库等）
