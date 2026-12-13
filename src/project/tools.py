@@ -8,27 +8,23 @@ from pathlib import Path
 from dotenv import load_dotenv
 from langchain_core.tools import tool
 
-from rag import PROJECT_ROOT as DEVMATE_ROOT
-from rag import resolve_code_root
 from rag.retrieval import search_documents
 from src.project.code_index import build_index
 from src.project.code_index import find_callers as find_callers_index
 from src.project.code_index import find_definitions
+from src.project.repo import get_code_root
 
 # ==========================================
 # 1. 常量与安全边界
 # ==========================================
 
-# .env 必须在这里加载：下面的 PROJECT_ROOT 在**模块导入时**就固定了，
-# 而 workflow.py 里的 load_dotenv() 发生在 import tools 之后——
-# 过去把 DEVMATE_PROJECT_ROOT 写进 .env 是**静默失效**的，
-# 看起来配了、实际上还在分析本仓库。加载顺序决定它是可用的配置还是摆设。
+# .env 仍要在导入时加载，保证 get_code_root() 第一次被调用时环境变量已就位
 load_dotenv()
 
-# 被分析的代码库根目录：默认本仓库；设 DEVMATE_PROJECT_ROOT 可指向任意仓库。
-# 只读白名单、目录树、搜索、读文件都以此为边界。
-# 注意：这里只在导入时求值一次，改环境变量或 .env 后必须重启进程才生效。
-PROJECT_ROOT = resolve_code_root(DEVMATE_ROOT)
+# 被分析的代码库根目录现在来自 src/project/repo.py：默认本仓库，
+# 可由 .env 的 DEVMATE_PROJECT_ROOT 指向外部仓库，也可以由前端/接口在运行时切换。
+# 关键变化：不再是 import 时定死的常量，每次工具调用通过 get_code_root() 现取，
+# 换仓库不需要重启进程。只读白名单、目录树、搜索、读文件都以它返回的路径为边界。
 
 # 遍历目录时跳过的目录（虚拟环境、版本库、缓存、向量库等）
 IGNORED_DIRS = {
@@ -76,11 +72,12 @@ MAX_FILE_BYTES = 512_000
 def _resolve_path(relative_path: str) -> Path:
     """把用户给的路径解析成项目内的绝对路径，并阻止越界访问。"""
 
-    target = (PROJECT_ROOT / relative_path).resolve()
+    root = get_code_root()
+    target = (root / relative_path).resolve()
 
     # 只允许访问项目目录内部，防止 ../ 跳出根目录
-    if target != PROJECT_ROOT and not target.is_relative_to(PROJECT_ROOT):
-        raise ValueError(f"只能访问项目目录 {PROJECT_ROOT} 内的路径")
+    if target != root and not target.is_relative_to(root):
+        raise ValueError(f"只能访问项目目录 {root} 内的路径")
 
     return target
 
@@ -88,10 +85,12 @@ def _resolve_path(relative_path: str) -> Path:
 def _display_path(path: Path) -> str:
     """把绝对路径转成相对项目根目录的展示形式。"""
 
-    if path == PROJECT_ROOT:
+    root = get_code_root()
+
+    if path == root:
         return "."
 
-    return path.relative_to(PROJECT_ROOT).as_posix()
+    return path.relative_to(root).as_posix()
 
 
 # ==========================================
@@ -107,7 +106,7 @@ def get_python_environment() -> str:
             f"Python 版本：{platform.python_version()}\n"
             f"操作系统：{platform.platform()}\n"
             f"当前工作目录：{Path.cwd()}\n"
-            f"项目根目录：{PROJECT_ROOT}"
+            f"当前分析的代码库：{get_code_root()}"
         )
     except Exception as error:
         return f"工具执行失败：{error}"
@@ -256,7 +255,7 @@ def search_code(keyword: str, relative_path: str = ".", max_results: int = 20) -
 
         matches = []
         scanned = 0
-        state = {"stopped": False}
+        state = {"stopped": False, "truncated": False}
 
         files = [root] if root.is_file() else root.rglob("*")
 
@@ -271,7 +270,14 @@ def search_code(keyword: str, relative_path: str = ".", max_results: int = 20) -
             if file_path.suffix.lower() not in CODE_SUFFIXES:
                 continue
 
-            if any(part in IGNORED_DIRS for part in file_path.parts):
+            # 只按仓库内的相对路径判断是否跳过。用绝对路径会把"分析目标本身位于
+            # .venv / node_modules 下"的整棵树误判成该跳过，搜出 0 条还以为是没写。
+            try:
+                relative_parts = file_path.relative_to(root).parts
+            except ValueError:
+                continue
+
+            if any(part in IGNORED_DIRS for part in relative_parts):
                 continue
 
             if file_path.stat().st_size > MAX_FILE_BYTES:
@@ -281,6 +287,7 @@ def search_code(keyword: str, relative_path: str = ".", max_results: int = 20) -
 
             if scanned > MAX_SCAN_FILES:
                 state["stopped"] = True
+                state["truncated"] = True
                 break
 
             try:
@@ -299,11 +306,19 @@ def search_code(keyword: str, relative_path: str = ".", max_results: int = 20) -
                         state["stopped"] = True
                         break
 
+        # 大仓库很常见，扫到上限必须说出来，不能让"没搜到"和"没搜完"看起来一样
+        tail = (
+            f"\n提示：已扫描到 {MAX_SCAN_FILES} 个文件上限，这个仓库可能没搜完，"
+            "可传 relative_path 缩小范围。"
+            if state["truncated"]
+            else ""
+        )
+
         if not matches:
-            return f"在 {relative_path} 范围内未找到包含“{keyword}”的内容（已扫描 {scanned} 个文件）。"
+            return f"在 {relative_path} 范围内未找到包含“{keyword}”的内容（已扫描 {scanned} 个文件）。" + tail
 
         header = f"在 {relative_path} 范围内找到 {len(matches)} 处匹配（已扫描 {scanned} 个文件）："
-        return header + "\n" + "\n".join(matches)
+        return header + "\n" + "\n".join(matches) + tail
 
     except Exception as error:
         return f"代码搜索失败：{error}"
@@ -371,7 +386,7 @@ def find_symbol(name: str) -> str:
     name 可以是函数名，也可以是 Class.method 形式。只读操作。"""
 
     try:
-        index = build_index(PROJECT_ROOT)
+        index = build_index()
         hits = find_definitions(index, name.strip())
 
         if not hits:
@@ -381,6 +396,12 @@ def find_symbol(name: str) -> str:
             )
 
         lines = [f"已解析 {index['files']} 个 .py 文件，找到 {len(hits)} 处定义："]
+
+        if index.get("truncated"):
+            lines.append(
+                f"提示：文件数已到 {MAX_INDEX_FILES} 上限，这个仓库可能没被完整索引，"
+                "更准的定位请配合 search_code 使用。"
+            )
 
         for item in hits[:MAX_SEARCH_RESULTS]:
             span = f"{item['lineno']}-{item['end_lineno']}" if item["end_lineno"] else str(item["lineno"])
@@ -404,7 +425,7 @@ def find_callers(name: str) -> str:
     name 填被调用的函数名。只读操作。"""
 
     try:
-        index = build_index(PROJECT_ROOT)
+        index = build_index()
         hits = find_callers_index(index, name.strip())
 
         if not hits:
@@ -418,6 +439,12 @@ def find_callers(name: str) -> str:
             grouped.setdefault(item["file"], []).append(item)
 
         lines = [f"已解析 {index['files']} 个 .py 文件，找到 {len(hits)} 处调用："]
+
+        if index.get("truncated"):
+            lines.append(
+                f"提示：文件数已到 {MAX_INDEX_FILES} 上限，这个仓库可能没被完整索引，"
+                "更准的定位请配合 search_code 使用。"
+            )
         shown = 0
 
         for file, items in grouped.items():
@@ -483,3 +510,16 @@ SYSTEM_PROMPT = (
     "7. 所有工具都是只读的，不要声称已经修改、删除或执行了任何文件。\n"
     "8. 结合当前会话历史理解用户的指代，用中文清晰、准确地回答。"
 )
+
+
+def build_system_prompt() -> str:
+    """固定提示词 + 当前分析目标。
+
+    前端可以随时换仓库，模型如果只看到"这个项目"就分不清在分析谁；
+    把根目录塞进系统提示（不写历史），回答里就能说出具体仓库。
+    """
+
+    return (
+        f"{SYSTEM_PROMPT}\n"
+        f"当前分析的代码库根目录：{get_code_root()}（工具返回的路径都相对这个目录）。"
+    )

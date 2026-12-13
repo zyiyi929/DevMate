@@ -144,23 +144,6 @@ def test_stream_done_reports_first_token_latency(client):
     assert '"first_token_ms": null' not in done_block
 
 
-def test_stream_emits_step_event_for_tool_calls(client):
-    """工具执行阶段也要推事件，否则用户在前几秒什么都看不到。"""
-
-    body = client.post("/chat/stream", json={"message": "hi", "thread_id": "s3"}).text
-
-    assert "event: step" in body
-    assert '"tool": "list_project_structure"' in body
-
-
-def test_stream_done_reports_first_token_latency(client):
-    body = client.post("/chat/stream", json={"message": "hi", "thread_id": "s4"}).text
-
-    done_block = body.split("event: done")[1]
-    assert '"first_token_ms"' in done_block
-    assert '"first_token_ms": null' not in done_block
-
-
 def test_stream_done_event_carries_answer(client):
     body = client.post("/chat/stream", json={"message": "hi", "thread_id": "s2"}).text
 
@@ -227,24 +210,6 @@ def test_health_reports_code_root(client):
 
 
 # ==========================================
-# 9. 演示页面与代码根目录
-# ==========================================
-
-def test_root_serves_chat_page(client):
-    response = client.get("/")
-
-    assert response.status_code == 200
-    assert "text/html" in response.headers["content-type"]
-    assert "DevMate" in response.text
-
-
-def test_health_reports_code_root(client):
-    body = client.get("/health").json()
-
-    assert Path(body["code_root"]).is_dir()
-
-
-# ==========================================
 # 10. 知识库上传 / 列表 / 删除
 # ==========================================
 
@@ -326,81 +291,77 @@ def test_health_counts_injected_vector_store(client):
 
 
 # ==========================================
-# 10. 知识库上传 / 列表 / 删除
+# 11. 代码库切换：前端不用碰终端也能换分析目标
 # ==========================================
 
-def upload(client, name, content, mime="text/markdown"):
-    return client.post("/documents", files={"file": (name, content, mime)})
+@pytest.fixture
+def repo_state(tmp_path, monkeypatch):
+    """隔离运行时状态与本机记录，别让测试写到 ~/.devmate。"""
+
+    from src.project import repo
+
+    monkeypatch.setattr(repo, "_override", None)
+    monkeypatch.setattr(repo, "SAVED_FILE", tmp_path / "code_root.json")
+    return repo
 
 
-def test_upload_document_adds_chunks(client):
-    response = upload(client, "guide.md", b"# Guide\n\nbody text")
+def test_get_code_root_reports_current(client, repo_state):
+    body = client.get("/code-root").json()
+
+    assert Path(body["path"]).is_dir()
+    assert body["origin"] == "default"
+    assert body["name"]
+
+
+def test_put_code_root_switches_target(client, repo_state, tmp_path):
+    target = tmp_path / "other_repo"
+    target.mkdir()
+    (target / "app.py").write_text("def run():\n    return 1\n", encoding="utf-8")
+
+    response = client.put("/code-root", json={"path": str(target)})
 
     assert response.status_code == 200
-    body = response.json()
-    assert body["source"] == "upload://guide.md"
-    assert body["chunks"] >= 1
-    assert body["total_chunks"] == body["chunks"]
+    assert response.json()["path"] == str(target.resolve())
+    assert response.json()["origin"] == "manual"
+    # 探活接口要跟着变，否则页面上显示的还是旧仓库
+    assert client.get("/health").json()["code_root"] == str(target.resolve())
+    assert client.get("/health").json()["code_root_name"] == "other_repo"
 
 
-def test_uploaded_document_is_listed(client):
-    upload(client, "guide.md", b"# Guide\n\nbody text")
-
-    body = client.get("/documents").json()
-
-    assert body["total_documents"] == 1
-    assert body["documents"][0]["title"] == "guide.md"
-    assert body["documents"][0]["origin"] == "upload"
-
-
-def test_upload_same_name_replaces(client):
-    first = upload(client, "g.md", b"# one\n\nbody").json()
-    second = upload(client, "g.md", b"# two\n\nbody").json()
-
-    assert second["replaced"] == first["chunks"]
-    assert client.get("/documents").json()["total_documents"] == 1
-
-
-def test_upload_rejects_unsupported_suffix(client):
-    response = upload(client, "manual.pdf", b"%PDF-1.4", "application/pdf")
-
-    assert response.status_code == 415
-    assert ".md" in response.json()["detail"]
-
-
-def test_upload_rejects_empty_file(client):
-    assert upload(client, "empty.md", b"").status_code == 400
-
-
-def test_upload_rejects_non_utf8(client):
-    response = upload(client, "gbk.md", "中文".encode("gbk"))
+def test_put_code_root_rejects_missing_path(client, repo_state, tmp_path):
+    response = client.put("/code-root", json={"path": str(tmp_path / "nope")})
 
     assert response.status_code == 400
-    assert "UTF-8" in response.json()["detail"]
+    assert "不存在" in response.json()["detail"]
 
 
-def test_upload_rejects_oversized_file(client):
-    big = b"a" * (ingest.MAX_UPLOAD_BYTES + 1)
+def test_delete_code_root_goes_back_to_default(client, repo_state, tmp_path):
+    target = tmp_path / "temp_repo"
+    target.mkdir()
+    client.put("/code-root", json={"path": str(target)})
 
-    assert upload(client, "big.md", big).status_code == 413
-
-
-def test_delete_document_removes_it(client):
-    upload(client, "g.md", b"# one\n\nbody")
-
-    response = client.delete("/documents", params={"source": "upload://g.md"})
+    response = client.delete("/code-root")
 
     assert response.status_code == 200
-    assert client.get("/documents").json()["total_documents"] == 0
+    assert response.json()["origin"] == "default"
 
 
-def test_delete_missing_document_returns_404(client):
-    response = client.delete("/documents", params={"source": "upload://nope.md"})
+def test_clone_endpoint_rejects_bad_url(client, repo_state):
+    response = client.post("/code-root/clone", json={"url": "owner/repo"})
 
-    assert response.status_code == 404
+    assert response.status_code == 400
+    assert "http" in response.json()["detail"]
 
 
-def test_health_counts_injected_vector_store(client):
-    upload(client, "g.md", b"# one\n\nbody")
+def test_clone_endpoint_reports_git_failure(client, repo_state, tmp_path, monkeypatch):
+    monkeypatch.setattr(repo_state, "REPOS_DIR", tmp_path / "repos")
 
-    assert client.get("/health").json()["knowledge_base"]["chunks"] == 1
+    def boom(cmd, **kwargs):
+        raise RuntimeError("本机没有 git 命令，无法克隆；可改用本地路径")
+
+    monkeypatch.setattr(repo_state.subprocess, "run", boom)
+
+    response = client.post("/code-root/clone", json={"url": "https://github.com/o/r.git"})
+
+    assert response.status_code == 502
+    assert "git" in response.json()["detail"]

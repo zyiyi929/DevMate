@@ -5,7 +5,7 @@
 import ast
 from pathlib import Path
 
-from rag import PROJECT_ROOT
+from src.project.repo import get_code_root
 
 # 索引时跳过的目录（与工具层保持一致的品种）
 SKIP_DIRS = {
@@ -104,7 +104,15 @@ def _iter_python_files(root: Path):
     count = 0
 
     for path in sorted(root.rglob("*.py")):
-        if any(part in SKIP_DIRS for part in path.parts):
+        try:
+            relative = path.relative_to(root)
+        except ValueError:
+            continue
+
+        # 只拿「仓库内部」的相对路径判断该不该跳过。
+        # 过去比对的是绝对路径，一旦分析目标本身位于 .venv / node_modules 之类的目录下，
+        # 整个仓库都会被判成"该跳过"，扫出 0 个文件——看起来像没有函数，其实是没扫。
+        if any(part in SKIP_DIRS for part in relative.parts):
             continue
 
         try:
@@ -122,9 +130,12 @@ def _iter_python_files(root: Path):
 
 
 def build_index(root=None) -> dict:
-    """扫描项目内所有 .py 文件，返回 {definitions, calls, files}。"""
+    """扫描代码库内所有 .py 文件，返回 {definitions, calls, files, truncated}。
 
-    root = Path(root) if root else PROJECT_ROOT
+    root 不传就取当前分析根目录——换仓库后自动跟着换，不需要重建模块。
+    """
+
+    root = Path(root) if root else get_code_root()
 
     definitions: list[dict] = []
     calls: list[dict] = []
@@ -150,6 +161,7 @@ def build_index(root=None) -> dict:
     return {
         "root": str(root),
         "files": scanned,
+        "truncated": scanned >= MAX_INDEX_FILES,
         "skipped": skipped,
         "definitions": definitions,
         "calls": calls,

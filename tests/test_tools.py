@@ -23,8 +23,8 @@ def test_environment_reports_version_and_root(sandbox):
     text = get_python_environment.invoke({})
 
     assert "Python 版本：" in text
-    assert "项目根目录：" in text
-    # 根目录应指向 fixture 造的假目录，说明 monkeypatch 生效
+    assert "当前分析的代码库：" in text
+    # 根目录应指向 fixture 造的假目录，说明运行时切换生效
     assert str(sandbox) in text
 
 
@@ -226,36 +226,7 @@ def test_system_prompt_mentions_every_tool():
 
 
 # ==========================================
-# 6. AST 符号工具（走工具的默认根目录注入）
-# ==========================================
-
-def test_find_symbol_reports_file_and_lines(sandbox):
-    text = find_symbol.invoke({"name": "compute"})
-
-    assert "pkg/core.py:1" in text
-    assert "function" in text
-
-
-def test_find_symbol_unknown_name_suggests_search_code(sandbox):
-    text = find_symbol.invoke({"name": "not_there"})
-
-    assert "没有找到" in text
-    assert "search_code" in text
-
-
-def test_find_callers_finds_local_call(sandbox):
-    (sandbox / "pkg" / "other.py").write_text(
-        "from core import compute\n\nresult = compute(2)\n", encoding="utf-8"
-    )
-
-    text = find_callers.invoke({"name": "compute"})
-
-    assert "pkg/other.py" in text
-    assert "第 3 行" in text
-
-
-# ==========================================
-# 6. AST 符号工具（走工具的默认根目录注入）
+# 6. AST 符号工具（扫的是当前分析根目录）
 # ==========================================
 
 def test_find_symbol_reports_file_and_lines(sandbox):
@@ -307,23 +278,5 @@ def test_resolve_code_root_rejects_missing_dir(monkeypatch, tmp_path):
 
 
 # ==========================================
-# 10. 被分析代码库的根目录可配置
+# 11. 运行时切换（前端/接口调 set_code_root）的行为见 tests/test_repo.py
 # ==========================================
-
-def test_resolve_code_root_uses_env(monkeypatch, tmp_path):
-    monkeypatch.setenv("DEVMATE_PROJECT_ROOT", str(tmp_path))
-
-    assert resolve_code_root() == tmp_path.resolve()
-
-
-def test_resolve_code_root_falls_back_to_package_root(monkeypatch):
-    monkeypatch.delenv("DEVMATE_PROJECT_ROOT", raising=False)
-
-    assert resolve_code_root() == PROJECT_ROOT
-
-
-def test_resolve_code_root_rejects_missing_dir(monkeypatch, tmp_path):
-    monkeypatch.setenv("DEVMATE_PROJECT_ROOT", str(tmp_path / "no_such_dir"))
-
-    with pytest.raises(ValueError):
-        resolve_code_root()

@@ -13,6 +13,7 @@ import sys
 from api.service import ChatService
 from api.store import MessageStore
 from rag import PROJECT_ROOT
+from src.project import repo
 from src.project.cli import format_sessions, new_thread_id, resolve_thread_id
 
 DEFAULT_DB = os.getenv("DEVMATE_DB", str(PROJECT_ROOT / "data" / "sessions.db"))
@@ -28,11 +29,14 @@ HELP_TEXT = """命令：
 
 def print_banner(thread_id: str, message_count: int, resumed: bool) -> None:
     state = f"续用上次会话，已有 {message_count} 条消息" if resumed else "新会话"
+    info = repo.code_root_info()
 
     print("=" * 52)
     print("DevMate 已启动 · LangGraph + SQLite 记忆")
     print("=" * 52)
     print(f"会话：{thread_id}（{state}）")
+    # 分析目标现在可以在网页里换，终端要能看出当前到底在分析哪个仓库
+    print(f"分析仓库：{info['name']}（{info['path']}）")
     print("输入 /help 查看命令，exit 退出。")
     print("=" * 52)
 
@@ -74,7 +78,20 @@ def main(argv=None) -> int:
     parser.add_argument("--new", action="store_true", help="开一个新会话，不续用上次的")
     parser.add_argument("--session", metavar="ID", help="指定会话 ID（不存在则新建）")
     parser.add_argument("--list", action="store_true", help="列出会话后退出")
+    parser.add_argument("--repo", metavar="PATH", help="切换被分析的代码库（记忆在本机，网页同样生效）")
     args = parser.parse_args(argv)
+
+    # 切换优先级：命令行 > 上次在前端/终端选过的 > .env > DevMate 自身
+    if args.repo:
+        try:
+            root = repo.set_code_root(args.repo)
+        except ValueError as error:
+            print(f"切换分析仓库失败：{error}")
+            return 1
+        repo.save_code_root(root)
+        print(f"已切换分析仓库：{root}")
+    else:
+        repo.load_saved_code_root()
 
     store = MessageStore(DEFAULT_DB)
 

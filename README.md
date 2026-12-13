@@ -3,9 +3,10 @@
 面向开发学习与软件开发场景的智能技术助手。基于 Qwen + LangChain + LangGraph + RAG 构建，
 不只是"能聊天"，而是能**调用工具**、**检索本地技术文档**、**只读分析当前项目的代码**。
 
-> **当前进度（截至 2026-12-12）**：Agent 主流程、评测体系、HTTP 接口层、自动化测试均已完成。
+> **当前进度（截至 2026-12-13）**：Agent 主流程、评测体系、HTTP 接口层、自动化测试均已完成。
 > 已落地：多轮对话 · Python 环境查询 · 本地知识库检索 · 项目结构查看 · 代码关键字搜索 · 文件内容读取 ·
-> AST 符号查找与调用点查询 · FastAPI 接口（SSE 流式 + SQLite 会话）· 知识库运行时上传（增量入库）· 127 个离线测试 ·
+> AST 符号查找与调用点查询 · FastAPI 接口（SSE 流式 + SQLite 会话）· 知识库运行时上传（增量入库）·
+> **页面内切换被分析的代码库（本地目录 / GitHub 浅克隆，不用改 .env、不用重启）** · 161 个离线测试 ·
 > **80 题评测集（48 检索 + 32 工具，含 36 道难样本）+ 片段级指标 + 三次采样稳定性 + 消融实验**。
 > 完整需求与六阶段规划见 `项目说明.txt`，阶段记录见 `过程记录/`，评测方法见 `docs/评测说明.md`。
 
@@ -20,6 +21,7 @@
 | `MemorySaver` 在哪个文件里？ | 全文搜索并返回「文件:行号: 内容」 | `search_code` |
 | 把 `workflow.py` 第 60–80 行读出来 | 按行读取并带行号返回 | `read_file` |
 | 想让它查自己那份笔记 | 页面上传 `.md`/`.txt`，增量入库后立刻可检索 | `/documents` + `rag/ingest.py` |
+| 想让它分析**别人的仓库** | 页面顶部「代码库」填本地路径或 GitHub 地址，工具立即改指那个仓库 | `/code-root` + `repo.py` |
 
 关键点：**用哪个工具是模型自己判断的**，不是代码里写死的分支。
 工作流节点为 `llm_node → (条件边) → tools → 回 llm_node`，直到模型不再需要工具才结束。
@@ -67,6 +69,31 @@ python scripts/ablate_retrieval.py        # chunk 大小 / k / 重排 的消融�
 > 若终端提示无法识别 `uv` 或 `python`：先激活虚拟环境 `.\.venv\Scripts\Activate.ps1`，
 > 或用完整路径 `$HOME\.local\bin\uv.exe`。所有脚本都必须在**项目根目录**执行。
 
+### 分析别人的仓库（不用碰终端配置）
+
+默认分析 DevMate 自己。换成别人的仓库，点页面右上角那个「DevMate ▾」，两种填法：
+
+1. **已经在本机**：填绝对路径，例如 `D:\code\my-project`，点「切换到此目录」。
+2. **还在 GitHub 上**：直接粘地址，例如 `https://github.com/tiangolo/fastapi`，
+   按钮会变成「克隆并切换」，浅克隆（`--depth 1`）到 `~/.devmate/repos/fastapi` 后切过去。
+
+切换是即时的：工具下一次调用就按新仓库解析路径，不用改 `.env`、不用重启；选择记在
+`~/.devmate/code_root.json`，下次启动还是它，点「恢复默认」清掉。
+
+终端里有对等入口，两者共用同一份记录：
+
+```powershell
+python main.py --repo D:\code\my-project   # 切换并记住，网页那边同样生效
+python main.py                              # 不传 --repo 就用上次记住的那个
+```
+
+优先级：**页面/命令行手动选择 > `.env` 的 `DEVMATE_PROJECT_ROOT` > DevMate 自身**。
+
+两点边界要说清：
+
+- 切换只换"读哪里"，**不换知识库**。RAG 检索的仍是 DevMate 自己的文档库，不会去索引目标仓库的文档。
+- 旧会话里的行号来自原仓库。切完建议开个新对话，别把两边的上下文混着用。
+
 ## 三、目录结构
 
 ```text
@@ -82,7 +109,7 @@ DevMate/
 │   └── index.html                # 单文件聊天界面（原生 JS + SSE，无需构建）
 │
 ├── api/                          # HTTP 接口层（FastAPI）
-│   ├── app.py                    # 路由：/health /chat /chat/stream /sessions /documents
+│   ├── app.py                    # 路由：/health /chat /chat/stream /sessions /documents /code-root
 │   ├── service.py                # 工作流 + 会话存储的粘合层
 │   └── store.py                  # SQLite 会话与消息表（全项目唯一的记忆来源）
 │
@@ -96,10 +123,12 @@ DevMate/
 │   ├── test_store.py             # SQLite 会话存储
 │   ├── test_service.py           # 编排层：落库、重启续聊、会话隔离
 │   ├── test_cli.py               # 终端会话选择与列表格式
-│   └── test_api.py               # 接口、SSE 事件格式、文档上传
+│   ├── test_repo.py              # 运行时切换分析目标（含"切换后工具真的跟着换"）
+│   └── test_api.py               # 接口、SSE 事件格式、文档上传、代码库切换
 │
 ├── src/project/
 │   ├── tools.py                  # 全部工具的唯一来源（7 个工具 + 系统提示词）
+│   ├── repo.py                   # 被分析的代码库：运行时可切换 + GitHub 浅克隆
 │   ├── code_index.py             # AST 符号索引（定义 + 调用点）
 │   ├── cli.py                    # 终端会话选择（续用哪次、列表怎么显示）
 │   ├── workflow.py               # LangGraph 编排（build_graph 可注入模型）
@@ -151,7 +180,8 @@ DevMate/
 | `find_callers` | `name` | **AST 调用点**查“谁调用了它”，支持跨文件 |
 
 内置保护：单文件 ≤ 512 KB、单次扫描 ≤ 500 个文件、搜索结果 ≤ 30 条、目录树 ≤ 150 行，
-避免模型一次性把整个仓库读进上下文。
+避免模型一次性把整个仓库读进上下文。**撞到上限会明说**（"可能没搜完 / 可能没索引全"）——
+大仓库被静默截断、却表现为"查无此项"，比报错更容易误判。
 
 ## 五、评测结果（可复现）
 
@@ -218,6 +248,10 @@ uvicorn api.app:app --reload --port 8000
 | `POST` | `/documents` | 上传 `.md` / `.txt`（multipart），切分后**增量**入库；同名覆盖旧版本 |
 | `GET` | `/documents` | 知识库文档清单：文件名、片段数、内置还是上传 |
 | `DELETE` | `/documents?source=...` | 按 source 移除该文档的全部片段 |
+| `GET` | `/code-root` | 当前分析目标：路径、仓库名、来源（`default` / `env` / `manual`） |
+| `PUT` | `/code-root` | 切换本地目录（`{"path": "..."}`），校验存在后立即生效并记住 |
+| `POST` | `/code-root/clone` | 浅克隆 Git 仓库到 `~/.devmate/repos/<name>` 并切过去（`409` 已存在、`502` 克隆失败） |
+| `DELETE` | `/code-root` | 撤销手动选择，回到 `.env` 或 DevMate 自身 |
 
 四个设计决定：
 
@@ -229,6 +263,9 @@ uvicorn api.app:app --reload --port 8000
 3. **`/health` 绝不调模型**：探活接口如果每次都烧 token，上线就是事故。
 4. **上传与建库分成两条路**：建库脚本是全量重建，上传接口只嵌入这一份文件。
    加一篇 5 KB 文档却要把 266 个片段重算一遍，是纯浪费额度，也慢。
+5. **分析目标从"编译期常量"改成运行时状态**：原来 `tools.PROJECT_ROOT` 在 import 时求值一次，
+   换仓库必须改 `.env` 再重启——页面上根本做不到。现在工具每次调用走 `get_code_root()`，
+   `PUT /code-root` 改完下一次提问就换仓库，前端才有"选一个目录"这件事可言。
 
 实测（`qwen3.7-flash`，关思考）：一次带 `list_project_structure` 的问答，服务端首字 **2.78 s**、总计 **3.48 s**；
 同一次请求客户端观测到 4.56 s / 5.26 s——**中间约 1.8 s 没找到原因**（怀疑本地传输或线程池调度）。
@@ -286,7 +323,7 @@ graph TD;
 ## 六之二、自动化测试
 
 ```powershell
-pytest                    # 127 个离线用例，约 22 秒，零 API 费用
+pytest                    # 161 个离线用例，约 27 秒，零 API 费用
 pytest -m network         # 需要真实调用模型/Embedding 的用例（默认不跑）
 ```
 
@@ -299,14 +336,18 @@ pytest -m network         # 需要真实调用模型/Embedding 的用例（默�
 | `tests/test_workflow_graph.py` | 图编排：工具路由、ToolNode 真实执行、跨轮记忆、会话隔离、异常兜底 | 9 |
 | `tests/test_metrics.py` | 指标计算：hit@k、MRR、准确率、稳定率、403 剔除 | 7 |
 | `tests/test_store.py` | SQLite：会话隔离、历史截断、级联删除、重开文件仍在 | 8 |
-| `tests/test_api.py` | 路由、SSE 事件格式（step/token/done/error）、404/422/500、演示页、文档上传/删除 | 26 |
+| `tests/test_api.py` | 路由、SSE 事件格式（step/token/done/error）、404/422/500、演示页、文档上传/删除、代码库切换 | 32 |
+| `tests/test_repo.py` | 运行时切换分析目标：校验、持久化、克隆地址/失败处理、**切换后工具立即跟着换** | 28 |
 | `tests/test_service.py` | 两个入口共用的编排层：落库、换实例续聊、会话隔离、step 事件 | 5 |
 | `tests/test_cli.py` | 终端会话选择：续用最近一次、不抢占网页会话、`--new`、列表格式与本地时间 | 11 |
 
 两个设计要点：
 
-1. **工具测试用 `tmp_path` 造假项目**（`monkeypatch` 掉 `PROJECT_ROOT`），不依赖真实仓库内容，改代码不会误红。
-2. **做了一个变异检查**：把 `_resolve_path` 的越界校验改成 `if False`，5 个用例立刻失败；还原后 127 个全绿。
+1. **工具测试用 `tmp_path` 造假项目**（`monkeypatch` 掉运行时根目录），不依赖真实仓库内容，改代码不会误红。
+2. **切换仓库这件事有专门的用例兜底**：`test_repo.py` 里不只测"设置成功"，还断言切换后
+   `search_code` / `find_symbol` / `list_project_structure` 真的读到了新目录——否则状态改了、工具没跟上，
+   页面上看起来一切正常，答案却还来自旧仓库。
+3. **做了一个变异检查**：把 `_resolve_path` 的越界校验改成 `if False`，5 个用例立刻失败；还原后 161 个全绿。
    这说明用例真的在守行为，不是摆设。
 
 ## 七、环境变量
@@ -317,7 +358,7 @@ pytest -m network         # 需要真实调用模型/Embedding 的用例（默�
 | `DASHSCOPE_BASE_URL` | 否 | `https://dashscope.aliyuncs.com/compatible-mode/v1` | 必须与 Key 所属地域一致，跨地域会 401 |
 | `DASHSCOPE_MODEL` | 否 | `qwen3.7-flash` | 对话模型 ID，改这一行即可换模型 |
 | `QWEN_ENABLE_THINKING` | 否 | `false` | 是否开启思考链。实测同一问题：开 2.4s/987 token，关 0.5s/807 token；本项目工具意图明确，默认关闭 |
-| `DEVMATE_PROJECT_ROOT` | 否 | 仓库自身 | **被分析**的代码库根目录。填了就能对着任意仓库提问，只读白名单以它为边界；向量库与 SQLite 仍在 DevMate 的 `data/` 下；改完需重启进程 |
+| `DEVMATE_PROJECT_ROOT` | 否 | 仓库自身 | **被分析**的代码库根目录的兜底值。优先级低于页面/命令行的手动切换（记在 `~/.devmate/code_root.json`）；向量库与 SQLite 仍在 DevMate 的 `data/` 下 |
 | `DEVMATE_DB` | 否 | `data/sessions.db` | SQLite 会话库路径 |
 
 当前默认用 `qwen-flash`（最低价档、支持工具调用）。原先的 `qwen3.7-plus` 免费额度用尽后返回
@@ -341,10 +382,11 @@ Embedding 模型在 `rag/embedding.py` 中指定（当前 `qwen3.7-text-embeddin
 | 4 | RAG 检索封装为 Agent 工具 | 已完成 | `过程记录/第四阶段-RAG知识库接入Agent.txt` |
 | 5 | LangGraph 工作流 + 会话记忆 + 代码分析工具 | 已完成 | `过程记录/第五阶段-LangGraph工作流.txt` |
 | 6 | 评测体系：评测集 + 检索/工具/回答三层指标 + 消融实验 | 已完成 | `docs/评测说明.md`、`reports/` |
+| 8 | pytest 自动化测试（161 个离线用例，零 API 费用） | 已完成 | `tests/`、`docs/测试说明.md` |
 | 9 | FastAPI 接口层 + SSE 流式 + SQLite 会话 | 已完成 | `api/`、`docs/接口说明.md` |
 | 10 | AST 符号索引：查定义 / 查调用点 | 已完成 | `src/project/code_index.py` |
-| 8 | pytest 自动化测试（127 个离线用例，零 API 费用） | 已完成 | `tests/`、`docs/测试说明.md` |
-| — | 演示材料与 GitHub 展示整理 | 进行中 | — |
+| 11 | 分析目标运行时切换：页面选目录 / GitHub 浅克隆 | 已完成 | `src/project/repo.py`、`web/index.html` |
+| — | 演示材料与 GitHub 展示整理（README 去面试化、自用材料移出仓库） | 已完成 | `README.md` |
 
 > 说明：`项目说明.txt` 的六阶段是**目标规划**，`过程记录/` 的编号是**实际开发顺序**（中间拆出了多轮对话、RAG 两阶段）。
 > 上表按实际顺序列出，并把两者对齐，避免"第几阶段"指代不清。
@@ -370,3 +412,6 @@ Embedding 模型在 `rag/embedding.py` 中指定（当前 `qwen3.7-text-embeddin
 - 答案判分与答题用同一模型，存在自评偏差，尚未人工抽检
 - AST 索引只认静态调用：动态调用（`getattr`、注册表、反射）抓不到；非 Python 文件不索引
 - 仅支持 UTF-8 文本类文件，不解析 PDF/Word 正文（`pypdf` 已装但尚未接入 loader）
+- 「分析目标」是进程内状态：`uvicorn --workers N` 多进程时各 worker 不共享，只能共用
+  `~/.devmate/code_root.json` 的初值；单进程部署（默认）没有这个问题
+- 切换仓库不会迁移知识库，也不会清空旧会话：RAG 片段、历史行号都还来自原来的上下文

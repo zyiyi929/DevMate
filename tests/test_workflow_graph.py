@@ -69,7 +69,9 @@ def test_system_prompt_is_prepended_every_turn():
     graph.invoke({"messages": [HumanMessage(content="问题二")]}, config=config)
 
     for recorded in model.calls:
-        assert recorded[0].content == SYSTEM_PROMPT
+        # 固定提示词之后会再补一句"当前分析的代码库"，所以只断言前缀
+        assert recorded[0].content.startswith(SYSTEM_PROMPT)
+        assert "当前分析的代码库根目录：" in recorded[0].content
 
 
 # ==========================================

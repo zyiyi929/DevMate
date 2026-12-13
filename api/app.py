@@ -20,8 +20,8 @@ from rag.retrieval import load_vector_store
 from .service import ChatService
 from .store import MessageStore
 
-# 工具层实际使用的分析根目录（可用 DEVMATE_PROJECT_ROOT 覆盖）
-from src.project.tools import PROJECT_ROOT as CODE_ROOT
+# 被分析的那个代码库：运行时可切换，不再是 import 时定死的常量
+from src.project import repo
 
 DEFAULT_DB = PROJECT_ROOT / "data" / "sessions.db"
 DEFAULT_COLLECTION = "devmate_documents"
@@ -45,6 +45,15 @@ class ChatResponse(BaseModel):
     tools_used: list[str]
     tokens: int
     latency_ms: float
+
+
+class CodeRootRequest(BaseModel):
+    path: str = Field(..., min_length=1, max_length=1000, description="本地仓库绝对路径")
+
+
+class CloneRequest(BaseModel):
+    url: str = Field(..., min_length=8, max_length=500, description="Git 仓库地址")
+    name: str | None = Field(default=None, max_length=80, description="自定义目录名，默认取仓库名")
 
 
 # ==========================================
@@ -101,6 +110,7 @@ def create_app(service=None, store=None, vector_store=None) -> FastAPI:
     def health():
         """不调用模型：只报配置与向量库现状，可放心做探活。"""
 
+        info = repo.code_root_info()
         kb = {"collection": DEFAULT_COLLECTION, "path": str(CHROMA_DIR), "chunks": None, "error": ""}
 
         injected = app.state.vector_store
@@ -125,10 +135,56 @@ def create_app(service=None, store=None, vector_store=None) -> FastAPI:
             "status": "ok",
             "model": os.getenv("DASHSCOPE_MODEL", "qwen3.7-flash"),
             "thinking": os.getenv("QWEN_ENABLE_THINKING", "false"),
-            "code_root": str(CODE_ROOT),
+            # code_root 保持字符串，老调用方不用改；名称/来源另给字段
+            "code_root": info["path"],
+            "code_root_name": info["name"],
+            "code_root_origin": info["origin"],
+            "code_root_is_devmate": info["is_devmate"],
             "knowledge_base": kb,
             "sessions": len(store.list_sessions()),
         }
+
+    # ---------- 代码库（前端直接换分析目标） ----------
+    #
+    # 有了这几个接口，换仓库就不用改 .env 再重启：
+    # 页面上填本地路径、或粘一个 GitHub 地址，工具层下一次调用就指向新仓库。
+    # 索引是每次现建的，所以切换后立刻生效。
+
+    @app.get("/code-root")
+    def read_code_root():
+        return repo.code_root_info()
+
+    @app.put("/code-root")
+    def update_code_root(payload: CodeRootRequest):
+        try:
+            root = repo.set_code_root(payload.path)
+        except ValueError as error:
+            raise HTTPException(status_code=400, detail=str(error))
+
+        repo.save_code_root(root)
+        return repo.code_root_info()
+
+    @app.delete("/code-root")
+    def clear_code_root():
+        """撤销手动选择，回到 .env / DevMate 自身目录。"""
+        repo.reset_code_root()
+        repo.clear_saved_code_root()
+        return repo.code_root_info()
+
+    @app.post("/code-root/clone")
+    def clone_code_root(payload: CloneRequest):
+        try:
+            repo.clone_repo(payload.url, payload.name)
+        except ValueError as error:
+            raise HTTPException(status_code=400, detail=str(error))
+        except FileExistsError as error:
+            raise HTTPException(status_code=409, detail=str(error))
+        except RuntimeError as error:
+            # 网络 / 无 git / 超时：真实原因要透给页面，别只说"克隆失败"
+            raise HTTPException(status_code=502, detail=str(error))
+
+        repo.save_code_root()
+        return repo.code_root_info()
 
     # ---------- 知识库维护 ----------
     #
@@ -263,3 +319,9 @@ def create_app(service=None, store=None, vector_store=None) -> FastAPI:
 
 
 app = create_app()
+
+
+# 启动时恢复上次在前端选过的仓库。
+# 测试环境用 DEVMATE_IGNORE_SAVED_ROOT=1 跳过：单元测试不该被本机状态文件影响。
+if os.getenv("DEVMATE_IGNORE_SAVED_ROOT") != "1":
+    repo.load_saved_code_root()

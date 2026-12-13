@@ -11,7 +11,7 @@ from langgraph.graph import START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 from langgraph.checkpoint.memory import MemorySaver
 
-from src.project.tools import SYSTEM_PROMPT, tools
+from src.project.tools import build_system_prompt, tools
 
 
 # ==========================================
@@ -57,7 +57,8 @@ def make_llm_node(model):
     def llm_node(state: MessagesState):
         """读取历史消息并调用模型，把回答追加到 State。"""
 
-        system_message = SystemMessage(content=SYSTEM_PROMPT)
+        # 每轮现拼：前端换过仓库后，提示词里的分析目标要跟着变
+        system_message = SystemMessage(content=build_system_prompt())
 
         # 系统提示词只在本轮请求中拼接，不写入历史，避免重复累积
         model_messages = [system_message] + state["messages"]

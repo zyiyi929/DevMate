@@ -10,6 +10,9 @@ import pytest
 # Chroma 默认会发匿名使用统计，测试环境关掉，避免离线跑测试时卡在网络
 os.environ.setdefault("ANONYMIZED_TELEMETRY", "False")
 
+# 不读本机记住的仓库选择：否则跑测试会受"上次在前端切到哪个仓库"影响
+os.environ["DEVMATE_IGNORE_SAVED_ROOT"] = "1"
+
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 # pytest 默认只把 tests/ 加进 sys.path，这里手动补上项目根目录
@@ -24,7 +27,7 @@ def sandbox(tmp_path, monkeypatch):
     这样工具测试完全不依赖真实仓库内容，也不会因为仓库改文件而失败。
     """
 
-    from src.project import tools
+    from src.project import repo
 
     root = tmp_path / "fake_project"
     root.mkdir()
@@ -52,7 +55,7 @@ def sandbox(tmp_path, monkeypatch):
     cache.mkdir()
     (cache / "junk.py").write_text("MemorySaver inside pycache\n", encoding="utf-8")
 
-    monkeypatch.setattr(tools, "PROJECT_ROOT", root)
+    monkeypatch.setattr(repo, "_override", root.resolve())
 
     return root
 
